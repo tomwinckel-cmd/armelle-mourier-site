@@ -6,9 +6,10 @@ import { resolve } from 'node:path';
 
 const recordPath = /^src\/data\/(artworks|exhibitions)\/[a-z0-9][a-z0-9-]{0,119}\.json$/;
 const textPath = /^src\/content\/textes\/(accueil|oeuvres|biographie|demarche|bleu-cendres)\.json$/;
+const appearancePath = 'src/data/settings/appearance.json';
 const mediaPath = /^public\/uploads\/(?:oeuvres\/)?[a-z0-9][a-z0-9._-]{0,159}\.(?:jpg|jpeg|png|webp)$/i;
 export function isAllowedPath(path) {
-  return typeof path === 'string' && !path.includes('..') && (recordPath.test(path) || textPath.test(path) || mediaPath.test(path));
+  return typeof path === 'string' && !path.includes('..') && (recordPath.test(path) || textPath.test(path) || path === appearancePath || mediaPath.test(path));
 }
 export function imageKind(bytes) {
   if (bytes.length < 12) return '';
@@ -37,10 +38,13 @@ function checkLinks(value,path) {
 }
 export function validateRecord(path, data, checkFile=true) {
   if (!data || typeof data!=='object' || Array.isArray(data)) throw new Error(path+': objet JSON attendu.');
-  if (recordPath.test(path)) {
+  if(path === appearancePath){
+    if(Object.keys(data).some(k=>!['preset','signature','density','texture'].includes(k))||!['bleu-cendres','galerie-claire','terre-lumiere'].includes(data.preset)||!['serif-italic','serif-upright'].includes(data.signature)||!['standard','spacious'].includes(data.density)||typeof data.texture!=='boolean')throw new Error('Choix d’apparence non autorisés.');
+  } else if (recordPath.test(path)) {
     if (!nonempty(data.title)) throw new Error(path+': titre manquant.');
     if (data.id && !slug(data.id)) throw new Error(path+': identifiant invalide.');
     if(path.includes('/artworks/')){
+      if(data.visible!==undefined && typeof data.visible!=='boolean')throw new Error(path+': visibilité invalide.');
       if(data.slug && !slug(data.slug))throw new Error(path+': identifiant URL invalide.');
       if(data.slug && path.split('/').at(-1)!==data.slug+'.json')throw new Error(path+': identifiant URL différent du fichier.');
       if(!['available','reserved','sold','on-request'].includes(data.status))throw new Error(path+': disponibilité invalide.');

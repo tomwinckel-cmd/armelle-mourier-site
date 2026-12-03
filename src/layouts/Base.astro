@@ -1,7 +1,7 @@
 ---
 import '../styles/global.css';
 import { site, defaultKeywords, legalReady } from '../data/site';
-import { theme, themeCssVars } from '../data/theme';
+import { theme, themeCssVars, appearance } from '../data/theme';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 
@@ -93,6 +93,7 @@ const themeColor = `rgb(${cssVars['--c-encre'].split(' ').join(', ')})`;
   </head>
   <body
     class="min-h-screen bg-paper font-sans text-noir antialiased"
+    data-gallery-density={appearance.density}
     data-texture={theme.texture.enabled && theme.texture.intensity !== 'none' ? 'on' : 'off'}
     data-btn-style={theme.buttons.style}
     data-signature={theme.typography.signature}

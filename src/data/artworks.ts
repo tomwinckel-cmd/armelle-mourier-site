@@ -1,3 +1,5 @@
+import { isPublicArtwork } from '../lib/studio-options.mjs';
+
 // =====================================================================
 //  CATALOGUE DES ŒUVRES — base éditoriale fonctionnelle
 //  ---------------------------------------------------------------------
@@ -60,6 +62,8 @@ export type Artwork = {
   // --- Visibilité ---------------------------------------------------
   /** Mise en avant sur la page d'accueil. */
   featured?: boolean;
+  /** false : retirée des pages publiques ; fiche conservée. */
+  visible?: boolean;
   /**
    * Affichage sur la page « Tableaux disponibles ».
    * Si non renseigné : déduit du statut (tout sauf « vendue »).
@@ -118,6 +122,7 @@ function toArtwork(raw: Record<string, unknown>, file: string): Artwork {
     status: (raw.status as ArtworkStatus) ?? 'on-request',
     price: str(raw.price),
     featured: bool(raw.featured),
+    visible: bool(raw.visible),
     showInAvailable: bool(raw.showInAvailable),
     detailEnabled: bool(raw.detailEnabled),
     order: typeof raw.order === 'number' ? raw.order : undefined,
@@ -129,13 +134,16 @@ function toArtwork(raw: Record<string, unknown>, file: string): Artwork {
   };
 }
 
-export const artworks: Artwork[] = Object.entries(modules)
+export const allArtworks: Artwork[] = Object.entries(modules)
   .map(([p, raw]) => toArtwork(raw as Record<string, unknown>, p.split('/').pop()!.replace(/\.json$/, '')))
   .sort(
     (a, b) =>
       (a.order ?? Number.MAX_SAFE_INTEGER) - (b.order ?? Number.MAX_SAFE_INTEGER) ||
       a.title.localeCompare(b.title, 'fr'),
   );
+
+// Les pages publiques ne reçoivent que les œuvres visibles. Le dépôt demeure public.
+export const artworks = allArtworks.filter(isPublicArtwork);
 
 // ---------- Aides (pas besoin de les modifier) ----------
 export const allSeries = Array.from(
@@ -155,12 +163,12 @@ export function artworkImages(a: Artwork): string[] {
 /** Œuvre proposée à l'acquisition (page Disponibles) : flag explicite,
  *  sinon déduit du statut (tout sauf « vendue »). */
 export function isForSale(a: Artwork): boolean {
-  return a.status !== 'sold' && (a.showInAvailable ?? true);
+  return isPublicArtwork(a) && a.status !== 'sold' && (a.showInAvailable ?? true);
 }
 
 /** Œuvre dont la page détail est active (défaut : oui). */
 export function hasDetailPage(a: Artwork): boolean {
-  return a.detailEnabled !== false;
+  return isPublicArtwork(a) && a.detailEnabled !== false;
 }
 
 export const featuredArtworks = artworks.filter((a) => a.featured);

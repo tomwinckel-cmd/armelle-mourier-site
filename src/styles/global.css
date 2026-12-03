@@ -395,3 +395,6 @@ body[data-buttons="handline"] .btn-gold:hover {
   html { scroll-behavior: auto !important; }
   *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
 }
+
+/* Deux densités prédéfinies ; jamais de code CSS éditable par le cockpit. */
+@media (min-width: 1024px) { body[data-gallery-density='spacious'] [data-grid] { grid-template-columns: repeat(2, minmax(0,1fr)); gap: 3rem 4rem; } }

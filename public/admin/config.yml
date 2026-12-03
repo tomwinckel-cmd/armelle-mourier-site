@@ -79,6 +79,7 @@ collections:
       - { name: description, label: "Description courte", widget: text, required: false, hint: "Quelques mots, affichés sur la carte et la fiche." }
       - { name: descriptionLong, label: "Description longue", widget: text, required: false, hint: "Facultatif : texte plus développé sur la fiche." }
       - { name: price, label: "Prix", widget: string, required: false, hint: "Ex. 850 €. Vide = « Prix sur demande »." }
+      - { name: visible, label: "Afficher dans la galerie", widget: boolean, default: true, required: false, hint: "Désactiver pour masquer sans supprimer." }
       - { name: featured, label: "Mettre en avant sur l'accueil", widget: boolean, default: false }
       - { name: detailEnabled, label: "Avoir sa propre page", widget: boolean, default: true }
       - { name: order, label: "Ordre d'affichage", widget: number, required: false, value_type: int, hint: "Plus petit = affiché en premier (10, 20, 30…)." }
