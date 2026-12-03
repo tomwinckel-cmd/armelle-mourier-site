@@ -17,6 +17,9 @@ const SITE_URL =
 // https://astro.build
 export default defineConfig({
   site: SITE_URL,
+  vite: {
+    define: { 'import.meta.env.PUBLIC_SITE_PREVIEW': JSON.stringify(process.env.VERCEL_ENV === 'preview' ? 'true' : 'false') },
+  },
   integrations: [
     tailwind({ applyBaseStyles: false }), // on garde la main sur le CSS de base
   ],

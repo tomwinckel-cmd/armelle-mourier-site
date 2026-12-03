@@ -58,7 +58,7 @@ const themeColor = `rgb(${cssVars['--c-encre'].split(' ').join(', ')})`;
     <meta name="description" content={description} />
     <meta name="keywords" content={mergedKeywords} />
     <meta name="author" content={site.artistName} />
-    {(noindex || !legalReady || process.env.VERCEL_ENV === 'preview') && <meta name="robots" content="noindex, nofollow" />}
+    {(noindex || !legalReady || import.meta.env.PUBLIC_SITE_PREVIEW === 'true') && <meta name="robots" content="noindex, nofollow" />}
     <link rel="canonical" href={canonical} />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="sitemap" type="application/xml" href="/sitemap.xml" />
