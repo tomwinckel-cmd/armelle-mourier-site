@@ -64,3 +64,7 @@ Le grand prototype CockpitDashboard.astro et ses données restent dans le dépô
 ## Dette de sécurité des dépendances
 
 Le workflow de validation comprend un job distinct d'audit npm (ensemble du lockfile et hors dev) et un test de refus de build de production tant que la revue légale n'est pas renseignée. Les avis élevés et critiques restent bloquants pour l'approbation humaine, même si les tests fonctionnels réussissent. Ne pas forcer une mise à jour majeure sans recette.
+
+## Autonomie éditoriale V3
+
+Le cockpit propose le masquage réversible, des palettes prédéfinies dans src/data/settings/appearance.json et un assistant local. Les dossiers ZIP restent le circuit de repli. Le champ visible agit sur toutes les pages et le sitemap, mais ne rend pas les fichiers du dépôt confidentiels. L'atelier virtuel est public et n'envoie pas de photo de la pièce. Aucun modèle ou service 3D tiers n'est chargé.

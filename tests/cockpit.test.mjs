@@ -56,3 +56,34 @@ test('publication Vercel : refus par défaut et complétude requise',()=>{
   assert.equal(canRelease({email:'contact@example.com',legal:{...legal,privacyTransfers:' '}}),false);
   assert.equal(canRelease({email:'invalid',legal}),false);
 });
+
+import { palettes, normalizeAppearance, isPublicArtwork, atelierHelp, parseDimensions } from '../src/lib/studio-options.mjs';
+test('masquage réversible et rétrocompatible',()=>{
+  assert.equal(isPublicArtwork({title:'Original'}),true);
+  assert.equal(isPublicArtwork({visible:false}),false);
+  assert.equal(isPublicArtwork({visible:true}),true);
+  assert.throws(()=>validateRecord('src/data/artworks/test.json',{title:'Test',status:'on-request',visible:'false'},false));
+});
+test('apparence : uniquement des choix prédéfinis',()=>{
+  const path='src/data/settings/appearance.json';
+  assert.equal(isAllowedPath(path),true);
+  assert.equal(isAllowedPath('src/data/settings/site.json'),false);
+  assert.equal(normalizeAppearance({preset:'__proto__',signature:'evil',density:'script',texture:false}).preset,'bleu-cendres');
+  assert.equal(normalizeAppearance({preset:'galerie-claire',density:'spacious'}).density,'spacious');
+  assert.doesNotThrow(()=>validateRecord(path,normalizeAppearance({preset:'terre-lumiere'}),false));
+  assert.throws(()=>validateRecord(path,{...normalizeAppearance({}),css:'body{display:none}'},false));
+  assert.equal(Object.keys(palettes).length,3);
+});
+test('guide local : routes autorisées et refus d’inventer',()=>{
+  assert.equal(atelierHelp('Comment enlever une œuvre ?').target,'#atelier-oeuvres');
+  assert.equal(atelierHelp('Changer les couleurs').target,'#atelier-ambiance');
+  assert.equal(atelierHelp('Voir une toile dans ma pièce').target,'/atelier-virtuel');
+  assert.equal(atelierHelp('Publier mon site').target,'#atelier-publication');
+  assert.equal(atelierHelp('Quoi de neuf sur Mars ?').title,'Je peux vous guider');
+});
+test('formats physiques : dimensions réelles ou inconnues, pas d’invention',()=>{
+  assert.deepEqual(parseDimensions('50 × 100 cm'),{height:50,width:100});
+  assert.deepEqual(parseDimensions('2,5 m × 1,10 m'),{height:250,width:110.00000000000001});
+  assert.deepEqual(parseDimensions('1 m × 50 cm'),{height:100,width:50});
+  for(const s of ['','24 × 30','-20 × 30 cm','0 × 100 cm','999 × 100 cm','format libre'])assert.equal(parseDimensions(s),null);
+});

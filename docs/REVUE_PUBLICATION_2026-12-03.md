@@ -52,3 +52,11 @@ Références : https://docs.github.com/en/actions/reference/security/secure-use 
 ### Dépendances et décision de mise en production
 
 Le journal CI du commit 75a729e signale **19 alertes npm : 7 modérées, 11 élevées, 1 critique**. Elles préexistaient dans le lockfile non modifié par cette révision. La présence d'un avis ne démontre pas à elle seule une exploitabilité du site statique. Un job d'audit séparé détaille les avis, avec contrôle complet et hors dev ; toute alerte élevée ou critique non traitée bloque la décision humaine de mise en production. Pas de npm audit fix --force : analyser les chemins de dépendance, la portée (build ou navigateur), les correctifs compatibles et revalider. Le build de production non approuvé est également testé avec VERCEL_ENV=production simulé dans la CI.
+
+## Ajout — autonomie éditoriale et atelier virtuel
+
+- Masquage réversible : le champ visible=false exclut une œuvre des listes, pages détail, SEO, contact prérempli et atelier virtuel. Ce n'est pas une suppression ni une mesure de confidentialité : les JSON et photos peuvent demeurer dans le dépôt public, l'historique, les caches et le cockpit non authentifié. Aucun contenu privé ne doit y être déposé.
+- Apparence : palettes, densité, signature et texture par valeurs prédéfinies ; aucun code CSS éditable ; réglages juridiques exclus du canal contenu. Contrôler contrastes de chaque variante et mobile avant livraison.
+- Assistant de l'atelier : guide local par règles, pas de modèle génératif ni d'envoi de messages ; réponses déterministes et liens vers actions réelles.
+- Atelier virtuel : mise en situation en perspective CSS, dimensions H × L à confirmer, photo personnelle traitée localement, pas de caméra, pas de service tiers ni conservation. La simulation n'est pas de la RA ou une mesure garantie. Ajouter uniquement des photos d'œuvres autorisées. Évaluer les performances et les limites de rendu des couleurs.
+- Le verrou juridique, l'audit npm bloquant pour la revue et la protection des accès restent inchangés.

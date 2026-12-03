@@ -141,6 +141,7 @@ const breadcrumbLd = {
           {sold && <span class="font-serif italic text-cendre">Œuvre vendue — merci.</span>}
         </div>
 
+        <div class="mt-7"><a class="btn btn-ghost" href={`/atelier-virtuel?oeuvre=${encodeURIComponent(a.slug)}`}>Voir dans une pièce →</a></div>
         <div class="mt-7 flex flex-wrap gap-x-6 gap-y-2 text-sm">
           <a href="/oeuvres" class="link-quiet font-semibold">Retour aux œuvres</a>
           {forSale && (

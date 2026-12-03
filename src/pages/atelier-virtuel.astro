@@ -1,0 +1,173 @@
+---
+import Base from '../layouts/Base.astro';
+import { artworks, hasDetailPage } from '../data/artworks';
+import { parseDimensions } from '../lib/studio-options.mjs';
+const catalog = artworks.map(a=>({slug:a.slug,title:a.title,series:a.series??'',image:a.image,alt:a.alt,dimensions:a.dimensions??'',size:parseDimensions(a.dimensions),detail:hasDetailPage(a)}));
+---
+<Base title="Atelier virtuel — Armelle Mourier" description="Explorez les formats des tableaux et imaginez leur accrochage dans une pièce. Simulation locale, sans caméra ni envoi de photographie.">
+  <section class="shell virtual-room" data-room data-catalog={JSON.stringify(catalog)}>
+    <a class="link-quiet" href="/oeuvres">← Retour à la galerie</a>
+    <p class="eyebrow mt-7 mb-3">L’art à vivre</p>
+    <h1 class="font-serif text-h1 text-encre">Imaginez un accrochage</h1>
+    <p class="mt-4 max-w-prose text-lg text-noir/85">Choisissez une œuvre, observez ses proportions et essayez-la dans votre espace. Une mise en situation indicative, pour mieux imaginer le dialogue entre votre intérieur et la toile.</p>
+    {catalog.length===0 ? <p class="mt-8">Aucune œuvre n’est actuellement présentée dans l’atelier.</p> : (
+      <div class="room-layout mt-8">
+        <div class="room-view">
+          <div class="room-stage" id="room-stage" aria-label="Simulation visuelle du tableau sur un mur">
+            <div class="room-perspective" id="room-perspective">
+              <div class="room-wall" id="room-wall">
+                <img id="room-photo" alt="Photo locale de votre mur" hidden />
+                <div class="room-art" id="room-art" hidden>
+                  <img id="room-art-image" alt="" hidden />
+                  <div id="room-placeholder" class="room-placeholder">Format seul<br/>Photo de l’œuvre à venir</div>
+                </div>
+              </div>
+              <div class="room-floor" id="room-floor" aria-hidden="true"></div>
+            </div>
+          </div>
+          <div class="room-caption" aria-live="polite">
+            <div><p id="room-art-title" class="font-serif text-xl text-encre">Choisissez une œuvre</p><p id="room-art-meta" class="text-sm text-noir/85"></p></div>
+            <a id="room-detail" class="link-quiet" href="/oeuvres">Voir la fiche →</a>
+          </div>
+          <p class="room-note" id="room-status" role="status">Le mur est fictif. Les proportions dépendent des dimensions saisies.</p>
+          <div class="room-row"><button type="button" class="room-button" id="room-prev" disabled>← Précédente</button><button type="button" class="room-button" id="room-next" disabled>Suivante →</button></div>
+        </div>
+        <div class="room-controls">
+          <fieldset id="room-controls" disabled>
+            <legend>Votre accrochage</legend>
+            <label for="room-choice">Œuvre</label><select id="room-choice">{catalog.map(a=><option value={a.slug}>{a.title}</option>)}</select>
+            <p class="room-note" id="room-size-source">Dimensions à confirmer.</p>
+            <div class="room-grid">
+              <div><label for="art-w">Largeur de la toile (cm)</label><input id="art-w" type="number" min="1" max="600" step="0.5" inputmode="decimal"/></div>
+              <div><label for="art-h">Hauteur (cm)</label><input id="art-h" type="number" min="1" max="600" step="0.5" inputmode="decimal"/></div>
+            </div>
+            <button type="button" class="room-button text-sm" id="room-swap">Intervertir hauteur / largeur</button>
+            <label for="wall-w">Largeur visible du mur (cm)</label><input id="wall-w" type="number" value="300" min="50" max="1500" step="1" inputmode="decimal"/>
+            <div id="room-height-control"><label for="wall-h">Hauteur visible du mur (cm)</label><input id="wall-h" type="number" value="240" min="50" max="1000" step="1" inputmode="decimal"/></div>
+            <div id="room-color-control"><label for="wall-color">Ambiance du mur</label><select id="wall-color"><option value="#EEE9DF">Ivoire</option><option value="#D9DDE0">Gris clair</option><option value="#9FAEB6">Bleu brume</option><option value="#414D5A">Bleu ardoise</option><option value="#C8B39E">Terre douce</option></select></div>
+            <div id="room-angle-control"><label for="room-angle">Perspective de l’espace (angle de vue)</label><input id="room-angle" type="range" min="-32" max="32" value="0" step="4"/></div>
+            <label for="room-x">Position horizontale</label><input id="room-x" type="range" min="0" max="100" value="50"/>
+            <label for="room-y">Position verticale</label><input id="room-y" type="range" min="0" max="100" value="43"/>
+            <details class="room-details"><summary>Utiliser une photo de ma pièce</summary><p class="room-note">Photographiez le mur de face. Cadrez une zone plane dont vous connaissez la largeur réelle, puis renseignez cette largeur ci-dessus. Une perspective oblique ou une mesure erronée faussera l’échelle.</p><label for="room-file">Photo JPEG, PNG ou WebP (15 Mo maximum)</label><input id="room-file" type="file" accept="image/jpeg,image/png,image/webp"/><button type="button" id="room-remove" class="room-button">Revenir au mur fictif</button><p class="room-note">La photo est lue uniquement sur cet appareil, sans transfert ni stockage par le site. Ne choisissez pas de photo contenant des informations privées.</p></details>
+            <button type="button" class="room-button room-primary" id="room-reset">Réinitialiser la simulation</button>
+          </fieldset>
+          <noscript><p>La simulation interactive nécessite JavaScript. Les dimensions restent accessibles sur les fiches des œuvres.</p></noscript>
+          <p class="room-note mt-5">Les photographies de l’artiste ne sont pas remplacées par des images générées. Si aucune photo n’est fournie, un rectangle neutre illustre uniquement le format. La couleur, l’éclairage et l’échelle restent indicatifs : ce n’est pas une mesure professionnelle ni de la réalité augmentée.</p>
+        </div>
+      </div>
+    )}
+  </section>
+</Base>
+
+<style>
+  .virtual-room{padding-block:2rem 5rem}
+  .room-layout{display:grid;grid-template-columns:minmax(0,1fr);gap:1.6rem;align-items:start}
+  .room-view,.room-controls{min-width:0}
+  .room-controls{padding:1.15rem;border:1px solid rgb(var(--c-encre)/.24);background:rgb(var(--c-white));border-radius:.5rem}
+  .room-controls fieldset{border:0;padding:0;min-width:0}
+  .room-controls legend{font-family:var(--font-serif);font-size:1.5rem;margin-bottom:.6rem;color:rgb(var(--c-encre))}
+  .room-controls label{display:block;font-weight:700;font-size:.88rem;margin:.9rem 0 .35rem;line-height:1.5;color:rgb(var(--c-encre))}
+  .room-controls input:not([type=range]),.room-controls select{width:100%;min-height:44px;background:rgb(var(--c-paper));color:rgb(var(--c-encre));border:1px solid rgb(var(--c-encre)/.5);border-radius:.3rem;padding:.55rem;font:inherit}
+  .room-controls input[type=range]{width:100%;min-height:36px;accent-color:rgb(var(--c-encre))}
+  .room-controls input[type=file]{font-size:.84rem}
+  .room-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.65rem}
+  .room-button{display:inline-flex;align-items:center;justify-content:center;min-height:44px;border:1px solid rgb(var(--c-encre)/.45);padding:.6rem .8rem;border-radius:.3rem;background:rgb(var(--c-paper));color:rgb(var(--c-encre));font-weight:700;margin-top:.7rem;cursor:pointer;font-size:.92rem}
+  .room-button:disabled{opacity:.5;cursor:default}
+  .room-primary{background:rgb(var(--c-encre));color:rgb(var(--c-paper));width:100%}
+  .room-note{font-size:.84rem;line-height:1.6;color:rgb(var(--c-noir)/.9);margin-top:.65rem}
+  .room-stage{min-height:200px;background:#d9d4ca;padding:clamp(.65rem,3vw,2rem);perspective:1050px;overflow:hidden;border:1px solid #8a847b;display:grid;place-items:center}
+  .room-perspective{width:100%;transform-origin:50% 50%;transform:rotateY(var(--room-angle,0deg));transition:transform .2s ease;transform-style:preserve-3d}
+  .room-wall{width:100%;aspect-ratio:300/240;position:relative;background:#eee9df;box-shadow:inset 0 0 32px #00000014;overflow:hidden}
+  .room-wall>img{width:100%;height:100%;object-fit:contain;position:absolute;inset:0}
+  .room-floor{height:clamp(20px,7vw,65px);background:linear-gradient(180deg,#9f8c79,#c4b5a4);border-top:5px solid #dcd7cd}
+  .room-art{position:absolute;transform:translate(-50%,-50%);border:1px solid #635b4b;box-shadow:2px 6px 12px #0005;background:#f9f6ee;overflow:hidden;display:grid;place-items:center}
+  .room-art img{width:100%;height:100%;object-fit:contain}
+  .room-placeholder{width:100%;height:100%;display:grid;place-content:center;text-align:center;padding:2px;line-height:1.15;font-size:clamp(.45rem,1.3vw,.85rem);color:#15223b;background:#f7f5ef;border:1px dashed #817768}
+  .room-caption{display:flex;justify-content:space-between;align-items:start;gap:1rem;flex-wrap:wrap;margin-top:1rem}
+  .room-row{display:flex;flex-wrap:wrap;justify-content:space-between;gap:.5rem}
+  .room-details{border-top:1px solid rgb(var(--c-encre)/.22);margin-top:1rem;padding-top:.4rem}
+  .room-details summary{cursor:pointer;font-weight:700;min-height:44px;padding:.7rem 0}
+  [hidden]{display:none!important}
+  @media(min-width:950px){.room-layout{grid-template-columns:minmax(0,1.45fr) minmax(0,.8fr)}.room-view{position:sticky;top:7rem}}
+  @media(prefers-reduced-motion:reduce){.room-perspective{transition:none}}
+</style>
+
+<script>
+  const room=document.querySelector<HTMLElement>('[data-room]');
+  if(room){
+    type RoomArt={slug:string,title:string,series:string,image:string,alt:string,dimensions:string,size:{width:number,height:number}|null,detail:boolean};
+    const catalog=JSON.parse(room.dataset.catalog??'[]') as RoomArt[];
+    if(catalog.length){
+      const get=<T extends HTMLElement>(id:string)=>document.getElementById(id) as T;
+      const choice=get<HTMLSelectElement>('room-choice'),artW=get<HTMLInputElement>('art-w'),artH=get<HTMLInputElement>('art-h'),wallW=get<HTMLInputElement>('wall-w'),wallH=get<HTMLInputElement>('wall-h');
+      const art=get('room-art'),wall=get('room-wall'),perspective=get('room-perspective'),photo=get<HTMLImageElement>('room-photo'),img=get<HTMLImageElement>('room-art-image'),file=get<HTMLInputElement>('room-file');
+      const angle=get<HTMLInputElement>('room-angle'),x=get<HTMLInputElement>('room-x'),y=get<HTMLInputElement>('room-y'),color=get<HTMLSelectElement>('wall-color');
+      const status=get('room-status'),sizeSource=get('room-size-source'),placeholder=get('room-placeholder');
+      let photoUrl='',photoRatio=0,loadId=0;
+      const valid=(v:number,min:number,max:number)=>Number.isFinite(v)&&v>=min&&v<=max;
+      const selected=()=>catalog.find(a=>a.slug===choice.value)??catalog[0];
+      function render(){
+        const a=selected(),w=wallW.valueAsNumber,h=photoRatio?w/photoRatio:wallH.valueAsNumber,aw=artW.valueAsNumber,ah=artH.valueAsNumber;
+        const wallValid=valid(w,50,1500)&&valid(h,25,2000);
+        wall.style.aspectRatio=wallValid?`${w} / ${h}`:'300 / 240';
+        wall.style.backgroundColor=color.value;
+        perspective.style.setProperty('--room-angle',photoRatio?'0deg':angle.value+'deg');
+        art.hidden=true;
+        if(!wallValid||!valid(aw,1,600)||!valid(ah,1,600)){status.textContent='Renseignez les dimensions de la toile et du mur pour afficher le format. Aucun format inconnu n’est inventé.';return;}
+        if(aw>w||ah>h){status.textContent='La toile dépasse la surface visible du mur. Modifiez la mesure du mur ou vérifiez le format.';return;}
+        const pw=100*aw/w,ph=100*ah/h;
+        art.style.width=pw+'%';art.style.height=ph+'%';
+        art.style.left=(pw/2+(100-pw)*Number(x.value)/100)+'%';
+        art.style.top=(ph/2+(100-ph)*Number(y.value)/100)+'%';
+        art.hidden=false;
+        status.textContent=`Simulation : ${aw} × ${ah} cm (largeur × hauteur), mur ${Math.round(w)} × ${Math.round(h)} cm. ${a.image?'':'Format seul, photographie à venir. '}Échelle indicative ; vérifiez les mesures réelles.`;
+      }
+      function selectArt(){
+        const a=selected();
+        get('room-art-title').textContent=a.title;get('room-art-meta').textContent=[a.series,a.dimensions].filter(Boolean).join(' · ');
+        const link=get<HTMLAnchorElement>('room-detail');link.href=a.detail?'/oeuvres/'+encodeURIComponent(a.slug):'/oeuvres';link.textContent=a.detail?'Voir la fiche →':'Retour à la galerie →';
+        artW.value=a.size?String(a.size.width):'';artH.value=a.size?String(a.size.height):'';
+        sizeSource.textContent=a.size?'Dimensions de la fiche reprises selon l’usage hauteur × largeur. Vérifiez le sens avant l’essai.':'Dimensions non renseignées : entrez un format d’essai, à confirmer auprès de l’artiste.';
+        if(a.image&&/^\/(?:uploads|images)\//.test(a.image)){img.src=a.image;img.alt=a.alt;img.hidden=false;placeholder.hidden=true;}
+        else{img.removeAttribute('src');img.hidden=true;placeholder.hidden=false;}
+        render();
+      }
+      function removePhoto(){
+        loadId++;if(photoUrl)URL.revokeObjectURL(photoUrl);photoUrl='';photoRatio=0;photo.hidden=true;photo.removeAttribute('src');file.value='';
+        for(const id of ['room-floor','room-height-control','room-color-control','room-angle-control'])get(id).hidden=false;
+        render();
+      }
+      file.addEventListener('change',async()=>{
+        const f=file.files?.[0];if(!f)return;
+        removePhoto();
+        const id=++loadId;
+        if(!['image/jpeg','image/png','image/webp'].includes(f.type)||f.size>15*1024*1024){status.textContent='Choisissez un JPEG, PNG ou WebP de 15 Mo maximum.';return;}
+        let local='';
+        try{
+          const head=new Uint8Array(await f.slice(0,12).arrayBuffer());
+          const jpeg=head[0]===255&&head[1]===216&&head[2]===255,png=[137,80,78,71,13,10,26,10].every((v,i)=>head[i]===v),webp=String.fromCharCode(...head.slice(0,4))==='RIFF'&&String.fromCharCode(...head.slice(8,12))==='WEBP';
+          if(!jpeg&&!png&&!webp)throw Error('format');
+          local=URL.createObjectURL(f);const probe=new Image();probe.src=local;await probe.decode();
+          if(id!==loadId){URL.revokeObjectURL(local);return;}
+          if(!probe.naturalWidth||!probe.naturalHeight||probe.naturalWidth*probe.naturalHeight>40_000_000)throw Error('taille');
+          photoUrl=local;photoRatio=probe.naturalWidth/probe.naturalHeight;photo.src=photoUrl;photo.hidden=false;
+          for(const id of ['room-floor','room-height-control','room-color-control','room-angle-control'])get(id).hidden=true;
+          angle.value='0';render();
+          sizeSource.textContent='Photo locale : renseignez la largeur réelle de la zone photographiée, puis vérifiez les dimensions de la toile.';
+        }catch{if(local)URL.revokeObjectURL(local);if(id===loadId)status.textContent='Impossible de lire la photo. Choisissez une image web plus petite.';}
+      });
+      const step=(d:number)=>{const index=catalog.findIndex(a=>a.slug===choice.value);choice.value=catalog[(index+d+catalog.length)%catalog.length].slug;selectArt();};
+      get('room-prev').addEventListener('click',()=>step(-1));get('room-next').addEventListener('click',()=>step(1));
+      get('room-swap').addEventListener('click',()=>{[artW.value,artH.value]=[artH.value,artW.value];render();});
+      get('room-remove').addEventListener('click',()=>{removePhoto();selectArt();});
+      get('room-reset').addEventListener('click',()=>{removePhoto();wallW.value='300';wallH.value='240';x.value='50';y.value='43';angle.value='0';color.selectedIndex=0;selectArt();});
+      choice.addEventListener('change',selectArt);
+      for(const field of [artW,artH,wallW,wallH,angle,x,y,color])field.addEventListener('input',render);
+      img.addEventListener('error',()=>{img.hidden=true;placeholder.hidden=false;status.textContent='Photographie indisponible : seul le format est présenté.';});
+      const requested=new URLSearchParams(location.search).get('oeuvre');if(catalog.some(a=>a.slug===requested))choice.value=requested??'';
+      get<HTMLFieldSetElement>('room-controls').disabled=false;
+      get<HTMLButtonElement>('room-prev').disabled=catalog.length<2;get<HTMLButtonElement>('room-next').disabled=catalog.length<2;
+      selectArt();
+    }
+  }
+</script>
