@@ -20,12 +20,13 @@ backend:
   name: git-gateway        # placeholder — remplacé lors du branchement de la connexion
   repo: tomwinckel-cmd/armelle-mourier-site
   # L'admin enregistre sur `contenu`, JAMAIS sur `main` (protégée).
-  # Chaque enregistrement est validé puis publié automatiquement
-  # (.github/workflows/publication-contenu.yml, ≈ 2-3 min).
+  # Chaque enregistrement doit être validé et revu manuellement
+  # (.github/workflows/publication-contenu.yml).
   branch: contenu
 
-# Édition locale sans connexion (développement) : npx decap-server
-local_backend: true
+# L'éditeur public est neutralisé tant que le fournisseur d'identité n'est pas validé.
+# Pour le développement local : activer local_backend dans une copie locale uniquement.
+local_backend: false
 
 # Noms de fichiers lisibles et sans accents (ils servent aussi d'adresse web).
 slug:
