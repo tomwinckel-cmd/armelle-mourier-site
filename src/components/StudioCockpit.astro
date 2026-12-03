@@ -1,7 +1,9 @@
 ---
-import { artworks, statusLabel } from '../data/artworks';
+import { allArtworks as artworks, statusLabel } from '../data/artworks';
 import { exhibitions, splitExhibitions } from '../data/exhibitions';
 import { legalReady } from '../data/site';
+import { appearance } from '../data/theme';
+import { palettes } from '../lib/studio-options.mjs';
 import accueil from '../content/textes/accueil.json';
 import biographie from '../content/textes/biographie.json';
 import demarche from '../content/textes/demarche.json';
@@ -14,7 +16,7 @@ const withPhoto = artworks.filter(a => a.image.trim()).length;
 const { upcoming } = splitExhibitions();
 const repo = 'https://github.com/tomwinckel-cmd/armelle-mourier-site';
 ---
-<div class="studio shell" data-studio data-artworks={JSON.stringify(artworkRecords)} data-texts={JSON.stringify(texts)}>
+<div class="studio shell" data-studio data-artworks={JSON.stringify(artworkRecords)} data-texts={JSON.stringify(texts)} data-appearance={JSON.stringify(appearance)}>
   <header class="studio-welcome">
     <div>
       <p class="studio-kicker">L’atelier numérique · Armelle Mourier</p>
@@ -31,7 +33,9 @@ const repo = 'https://github.com/tomwinckel-cmd/armelle-mourier-site';
     <a href="#atelier-oeuvres"><span aria-hidden="true">01</span><strong>Mes œuvres</strong><small>Ajouter, photographier, modifier</small></a>
     <a href="#atelier-expos"><span aria-hidden="true">02</span><strong>Mes expositions</strong><small>Préparer une nouvelle date</small></a>
     <a href="#atelier-textes"><span aria-hidden="true">03</span><strong>Mes textes</strong><small>Actualiser une introduction</small></a>
-    <a href="#atelier-publication"><span aria-hidden="true">04</span><strong>Mettre en ligne</strong><small>Comprendre et vérifier</small></a>
+    <a href="#atelier-ambiance"><span aria-hidden="true">04</span><strong>Mon ambiance</strong><small>Couleurs et présentation</small></a>
+    <a href="#atelier-aide"><span aria-hidden="true">05</span><strong>Demander de l’aide</strong><small>Un guide simple, sans compte</small></a>
+    <a href="#atelier-publication"><span aria-hidden="true">06</span><strong>Mettre en ligne</strong><small>Comprendre et vérifier</small></a>
   </nav>
   <dl class="studio-stats">
     <div><dt>Fiches d’œuvres dans le site</dt><dd>{artworks.length}</dd></div>
@@ -56,6 +60,8 @@ const repo = 'https://github.com/tomwinckel-cmd/armelle-mourier-site';
           <div><label for="art-price">Prix TTC, si confirmé</label><input id="art-price" name="price" placeholder="Ex. 850 €" maxlength="80" /></div>
         </div>
         <label for="art-description">Quelques mots sur l’œuvre</label><textarea id="art-description" name="description" rows="4" maxlength="2000"></textarea>
+        <label class="studio-check"><input id="art-visible" type="checkbox" checked/> Afficher cette œuvre dans ma galerie</label>
+        <p class="studio-help">Décochez pour la retirer des pages publiques sans effacer sa fiche. Vous pourrez la remettre plus tard. Le dépôt et les anciennes images peuvent rester accessibles.</p>
         <label class="studio-check"><input id="art-featured" name="featured" type="checkbox"/> Mettre en avant sur l’accueil</label>
       </fieldset>
       <fieldset disabled data-enhance>
@@ -76,7 +82,8 @@ const repo = 'https://github.com/tomwinckel-cmd/armelle-mourier-site';
       </fieldset>
     </form>
     <details class="studio-details"><summary>Consulter mes {artworks.length} œuvres déjà enregistrées</summary>
-      <ul class="studio-list">{artworks.map(a => <li><div><strong>{a.title}</strong><small>{statusLabel[a.status]} · {a.image ? 'Photo renseignée' : 'Photo à ajouter'}</small></div><a href={a.detailEnabled === false ? '/oeuvres' : `/oeuvres/${a.slug}`}>Voir <span aria-hidden="true">↗</span></a></li>)}</ul>
+      <ul class="studio-list">{artworks.map(a => <li><div><strong>{a.title}</strong><small>{a.visible===false?'Masquée':'Visible'} · {statusLabel[a.status]} · {a.image ? 'Photo renseignée' : 'Photo à ajouter'}</small></div><div class="studio-actions quick-art-actions"><button type="button" class="studio-button secondary" data-edit-art={Object.keys(artworkRecords).find(k => k===a.slug || (artworkRecords[k] as {slug?:string}).slug===a.slug) ?? a.slug} disabled data-enhance-button>Modifier</button><button type="button" class="studio-button secondary" data-toggle-art={Object.keys(artworkRecords).find(k => k===a.slug || (artworkRecords[k] as {slug?:string}).slug===a.slug) ?? a.slug} aria-label={`${a.visible===false?'Remettre':'Masquer'} : ${a.title}`} disabled data-enhance-button>{a.visible===false?'Remettre':'Masquer'}</button></div></li>)}</ul>
+      <p class="studio-result" id="visibility-result" role="status" aria-live="polite"></p>
     </details>
   </section>
   <section class="studio-panel" id="atelier-expos" aria-labelledby="titre-expos">
@@ -111,8 +118,34 @@ const repo = 'https://github.com/tomwinckel-cmd/armelle-mourier-site';
       </fieldset>
     </form>
   </section>
+  <section class="studio-panel" id="atelier-ambiance" aria-labelledby="titre-ambiance">
+    <div class="studio-sectionhead"><span class="studio-kicker">04 · Votre signature</span><h2 id="titre-ambiance">Mon ambiance</h2><p>Choisissez parmi trois palettes pensées pour votre univers. Essayez librement : rien n’est publié.</p></div>
+    <form id="design-form"><fieldset disabled data-enhance>
+      <legend>Personnaliser mon site</legend>
+      <label for="design-preset">Couleurs</label><select id="design-preset">{Object.entries(palettes).map(([key,v])=><option value={key}>{v.label}</option>)}</select>
+      <label for="design-signature">Signature du nom</label><select id="design-signature"><option value="serif-italic">Italique, comme une signature</option><option value="serif-upright">Droite, comme un cartel</option></select>
+      <label for="design-density">Présentation des œuvres</label><select id="design-density"><option value="standard">Trois colonnes sur grand écran</option><option value="spacious">Deux colonnes, plus de respiration</option></select>
+      <label class="studio-check"><input id="design-texture" type="checkbox"/> Papier légèrement texturé</label>
+      <div id="design-preview" class="design-preview" aria-label="Aperçu indicatif de l’ambiance">
+        <div class="design-preview-head"><p class="studio-kicker">Aperçu</p><p id="design-sample-name">Armelle Mourier</p><p>Peindre comme on respire.</p></div><div id="design-sample-grid" class="design-preview-grid"><span>Œuvre 01</span><span>Œuvre 02</span><span>Œuvre 03</span></div>
+      </div>
+      <div class="studio-actions"><button type="submit" class="studio-button">Télécharger mon ambiance</button><button type="button" id="design-restore" class="studio-button secondary">Revenir à l’apparence actuelle</button></div>
+      <p class="studio-result" id="design-result" role="status" aria-live="polite"></p>
+    </fieldset></form>
+    <p class="studio-help">Les couleurs du site changent, jamais les photographies de vos œuvres. L'aperçu complet et les contrastes seront vérifiés avant publication.</p>
+  </section>
+  <section class="studio-panel" id="atelier-aide" aria-labelledby="titre-aide">
+    <div class="studio-sectionhead"><span class="studio-kicker">05 · Un coup de pouce</span><h2 id="titre-aide">L’assistant de l’atelier</h2><p>Un guide conversationnel local, fondé sur les fonctions réelles du site. Il ne consulte pas Internet, ne mémorise pas vos messages et ne publie rien.</p></div>
+    <form id="help-form"><fieldset disabled data-enhance>
+      <legend>Que souhaitez-vous faire ?</legend><div class="studio-actions help-chips">{['Masquer une œuvre','Ajouter une photo','Changer les couleurs','Préparer une exposition','Publier mon site','Voir une toile dans ma pièce'].map(q=><button type="button" class="studio-button secondary" data-help-q={q}>{q}</button>)}</div>
+      <label for="help-question">Ou posez votre question</label><input id="help-question" maxlength="240" autocomplete="off" placeholder="Comment remettre une œuvre ?" required/>
+      <button type="submit" class="studio-button">Demander de l’aide</button>
+      <div class="studio-notice" id="help-answer" role="status" aria-live="polite" hidden><strong id="help-title"></strong><p id="help-text"></p><a id="help-link" href="#atelier-oeuvres">Ouvrir cette rubrique →</a></div>
+    </fieldset></form>
+    <p class="studio-help">Ce guide fonctionne par mots-clés, pas par modèle de langage. Pour une question nouvelle ou une demande juridique, contactez le responsable du site.</p>
+  </section>
   <section class="studio-panel" id="atelier-publication" aria-labelledby="titre-publication">
-    <div class="studio-sectionhead"><span class="studio-kicker">04 · Publier en confiance</span><h2 id="titre-publication">Du dossier au site</h2><p>Vous gardez le dernier mot sur vos œuvres et vos textes.</p></div>
+    <div class="studio-sectionhead"><span class="studio-kicker">06 · Publier en confiance</span><h2 id="titre-publication">Du dossier au site</h2><p>Vous gardez le dernier mot sur vos œuvres et vos textes.</p></div>
     <ol class="studio-steps"><li><strong>Préparer.</strong> Télécharger votre dossier, vérifier son contenu.</li><li><strong>Transmettre.</strong> Envoyer le dossier à Tom par le canal habituel. Ne pas déposer d’originaux haute définition ou de données de clients.</li><li><strong>Vérifier.</strong> Tom intègre le contenu, les tests vérifient le site, vous validez la prévisualisation.</li><li><strong>Publier.</strong> La mise en ligne est approuvée manuellement après le contrôle juridique.</li></ol>
     <div class="studio-notice"><strong>{legalReady ? 'Informations juridiques renseignées : contrôle humain toujours nécessaire.' : 'Publication définitive : validation juridique en attente.'}</strong><p>Vérifier mentions légales, confidentialité, droits des images, prix, conditions de vente et médiation si applicable. La case de validation ne constitue pas un avis juridique.</p><div class="studio-actions"><a href="/mentions-legales">Mentions légales</a><a href="/confidentialite">Confidentialité</a></div></div>
     <details class="studio-details"><summary>Connexions et aide technique (Tom)</summary>
@@ -176,12 +209,22 @@ const repo = 'https://github.com/tomwinckel-cmd/armelle-mourier-site';
   .studio-connections dd{margin:.25rem 0;overflow-wrap:anywhere}
   [hidden]{display:none!important}
   @media(min-width:640px){.studio-fields{grid-template-columns:repeat(2,minmax(0,1fr))}}
-  @media(min-width:900px){.studio-jump{grid-template-columns:repeat(4,minmax(0,1fr))}}
+  @media(min-width:900px){.studio-jump{grid-template-columns:repeat(3,minmax(0,1fr))}}
+  .design-preview{margin:1rem 0;border:1px solid #6b7280;border-radius:.4rem;overflow:hidden;background:var(--sample-paper,#f4efe3);color:var(--sample-ink,#15223b)}
+  .design-preview-head{padding:1.4rem;background:var(--sample-ink,#15223b);color:var(--sample-paper,#f4efe3);border-bottom:3px solid var(--sample-gold,#a2762e)}
+  #design-sample-name{font-family:Georgia,serif;font-size:clamp(1.7rem,4vw,2.7rem);margin:.6rem 0}
+  .design-preview-grid{padding:1rem;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.6rem}
+  .design-preview-grid span{min-height:84px;display:grid;place-items:center;text-align:center;padding:.3rem;border:1px solid var(--sample-ink);font-family:Georgia,serif}
+  .help-chips .studio-button{font-weight:500;min-height:44px;font-size:.9rem}
+  .quick-art-actions{margin-top:0;flex-shrink:0;justify-content:flex-end}
+  .quick-art-actions .studio-button{font-size:.85rem;min-height:44px;padding:.5rem .75rem}
+  @media(max-width:540px){.studio-list li{flex-wrap:wrap}.quick-art-actions{width:100%;justify-content:flex-start}.quick-art-actions .studio-button{width:auto}}
   @media(max-width:380px){.studio-jump{grid-template-columns:1fr}.studio-stats{grid-template-columns:1fr}.studio-button{width:100%}}
 </style>
 
 <script>
   import { makeZip, encodeText, slugify, validDate } from '../lib/cockpit-export.mjs';
+  import { palettes, normalizeAppearance, atelierHelp } from '../lib/studio-options.mjs';
   const root = document.querySelector<HTMLElement>('[data-studio]');
   if (root) {
     type RecordData = Record<string, unknown>;
@@ -228,10 +271,25 @@ const repo = 'https://github.com/tomwinckel-cmd/armelle-mourier-site';
       for(const field of ['title','series','dimensions','technique','year','price','description','alt'])set('art-'+field,a[field]);
       set('art-status',a.status??'on-request');
       get<HTMLInputElement>('art-featured').checked=a.featured===true;
+      get<HTMLInputElement>('art-visible').checked=a.visible!==false;
       get('art-current-photo').textContent=a.image?'La photographie actuelle est conservée si vous n’en choisissez pas de nouvelle.':'Sans photo, la fiche indique « Photographie à venir ».';
       report('art-result','');
     }
     artChoice.addEventListener('change',loadArtwork);
+    root.querySelectorAll<HTMLButtonElement>('[data-edit-art]').forEach(button=>button.addEventListener('click',()=>{
+      const key=button.dataset.editArt??'';
+      if(!own(records,key))return;
+      artChoice.value=key;loadArtwork();artChoice.focus();artChoice.scrollIntoView({block:'center'});
+    }));
+    root.querySelectorAll<HTMLButtonElement>('[data-toggle-art]').forEach(button=>button.addEventListener('click',()=>{
+      const key=button.dataset.toggleArt??'';
+      if(!own(records,key)||!/^[-a-z0-9]+$/.test(key))return;
+      const previous=records[key],visible=previous.visible===false;
+      try{
+        download('armelle-'+(visible?'remettre-':'masquer-')+key,[jsonFile('src/data/artworks/'+key+'.json',{...previous,visible})]);
+        report('visibility-result',(visible?'Remise en galerie':'Retrait de la galerie')+' : dossier préparé. La version en ligne ne change pas avant validation.');
+      }catch(e){report('visibility-result',errorText(e),true);}
+    }));
     artForm.addEventListener('reset',()=>window.setTimeout(loadArtwork,0));
     input.addEventListener('change',()=>{
       clearPreview();get<HTMLInputElement>('art-rights').checked=false;
@@ -266,7 +324,7 @@ const repo = 'https://github.com/tomwinckel-cmd/armelle-mourier-site';
       const fileKey=key||slugify(title);
       if(!title||!fileKey||!/^[-a-z0-9]+$/.test(fileKey))throw new Error('Renseignez un titre utilisable.');
       if(!key&&(own(records,fileKey)||Object.values(records).some(a=>a.slug===fileKey)))throw new Error('Une œuvre porte déjà ce titre. Choisissez la fiche existante ou un titre distinct.');
-      const a:RecordData={...prior,title,slug:prior.slug??fileKey,id:prior.id??fileKey,status:value('art-status'),featured:checked('art-featured')};
+      const a:RecordData={...prior,title,slug:prior.slug??fileKey,id:prior.id??fileKey,status:value('art-status'),featured:checked('art-featured'),visible:checked('art-visible')};
       for(const field of ['series','dimensions','technique','year','price','description','alt'])a[field]=value('art-'+field);
       if(!key){a.detailEnabled=true;a.image='';a.images=[];}
       const entries:{name:string,bytes:Uint8Array}[]=[];
@@ -308,7 +366,28 @@ const repo = 'https://github.com/tomwinckel-cmd/armelle-mourier-site';
       else if(key==='oeuvres')data.intro=textValue.value.trim();else data.lead=textValue.value.trim();
       download('armelle-texte-'+key,[jsonFile('src/content/textes/'+key+'.json',data)]);
     });
-    loadArtwork();restoreText();
+    const currentAppearance=normalizeAppearance(JSON.parse(root.dataset.appearance??'{}'));
+    function designState(){return normalizeAppearance({preset:value('design-preset'),signature:value('design-signature'),density:value('design-density'),texture:checked('design-texture')});}
+    function updateDesign(){
+      const state=designState(),p=palettes[state.preset],preview=get('design-preview');
+      preview.style.setProperty('--sample-paper',p.paper);preview.style.setProperty('--sample-ink',p.blueDeep);preview.style.setProperty('--sample-gold',p.ochreGold);
+      get('design-sample-name').style.fontStyle=state.signature==='serif-italic'?'italic':'normal';
+      get('design-sample-grid').style.gridTemplateColumns=state.density==='spacious'?'repeat(2,minmax(0,1fr))':'repeat(3,minmax(0,1fr))';
+      get('design-sample-grid').style.backgroundImage=state.texture?'linear-gradient(115deg,transparent,rgba(130,100,45,.08))':'none';
+    }
+    function restoreDesign(){set('design-preset',currentAppearance.preset);set('design-signature',currentAppearance.signature);set('design-density',currentAppearance.density);get<HTMLInputElement>('design-texture').checked=currentAppearance.texture;updateDesign();report('design-result','');}
+    get('design-form').addEventListener('change',updateDesign);
+    get('design-restore').addEventListener('click',restoreDesign);
+    bindForm('design-form','design-result',()=>{download('armelle-ambiance',[jsonFile('src/data/settings/appearance.json',designState())]);});
+    function help(question:string){
+      const answer=atelierHelp(question);
+      get('help-title').textContent=answer.title;get('help-text').textContent=answer.text;get<HTMLAnchorElement>('help-link').href=answer.target;
+      get('help-answer').hidden=false;
+    }
+    get('help-form').addEventListener('submit',event=>{event.preventDefault();help(value('help-question'));});
+    root.querySelectorAll<HTMLButtonElement>('[data-help-q]').forEach(button=>button.addEventListener('click',()=>{const q=button.dataset.helpQ??'';set('help-question',q);help(q);}));
+    root.querySelectorAll<HTMLButtonElement>('[data-enhance-button]').forEach(button=>button.disabled=false);
+    loadArtwork();restoreText();restoreDesign();
     root.querySelectorAll<HTMLFieldSetElement>('fieldset[data-enhance]').forEach(field=>field.disabled=false);
   }
 </script>
