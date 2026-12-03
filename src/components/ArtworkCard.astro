@@ -1,6 +1,6 @@
 ---
 import ArtworkPlaceholder from './ArtworkPlaceholder.astro';
-import { type Artwork, statusLabel, priceLabel, getArtworkRequestUrl } from '../data/artworks';
+import { type Artwork, statusLabel, priceLabel, getArtworkRequestUrl, hasDetailPage } from '../data/artworks';
 import { theme } from '../data/theme';
 import { shop } from '../data/shop';
 
@@ -31,7 +31,7 @@ const statusColor: Record<string, string> = {
 };
 
 const askHref = getArtworkRequestUrl(a);
-const detailHref = `/oeuvres/${a.slug}`;
+const detailHref = hasDetailPage(a) ? `/oeuvres/${a.slug}` : getArtworkRequestUrl(a);
 const metaParts = [a.technique, a.dimensions, a.year].filter(Boolean);
 ---
 {/* Carte traitée comme un CARTEL d'exposition : cadre de galerie, nom en
@@ -52,7 +52,7 @@ const metaParts = [a.technique, a.dimensions, a.year].filter(Boolean);
           width="800"
           height="1000"
           sizes="(min-width: 1024px) 30vw, (min-width: 640px) 45vw, 90vw"
-          class="h-full w-full object-cover transition-transform duration-700 ease-soft group-hover:scale-[1.02]"
+          class="h-full w-full bg-paper object-contain transition-transform duration-700 ease-soft group-hover:scale-[1.01]"
         />
       ) : (
         <ArtworkPlaceholder />
@@ -60,8 +60,8 @@ const metaParts = [a.technique, a.dimensions, a.year].filter(Boolean);
     </div>
   </a>
 
-  <figcaption class="mt-4 flex flex-1 flex-col">
-    <div class="flex items-baseline justify-between gap-3">
+  <div class="mt-4 flex flex-1 flex-col">
+    <div class="flex flex-wrap items-baseline justify-between gap-2">
       <h3 class={`font-serif italic leading-tight ${isFeature ? 'text-h2' : 'text-h3'}`}>
         <a href={detailHref} class="text-encre transition-colors hover:text-noir">{a.title}</a>
       </h3>
@@ -92,7 +92,7 @@ const metaParts = [a.technique, a.dimensions, a.year].filter(Boolean);
         href={detailHref}
         class="font-medium text-encre underline decoration-cendre/40 decoration-1 underline-offset-4 transition-colors hover:decoration-encre"
       >
-        Voir la fiche →
+        {hasDetailPage(a) ? 'Voir la fiche →' : 'Écrire à l’artiste →'}
       </a>
       {a.status !== 'sold' && (
         <a
@@ -103,5 +103,5 @@ const metaParts = [a.technique, a.dimensions, a.year].filter(Boolean);
         </a>
       )}
     </div>
-  </figcaption>
+  </div>
 </article>

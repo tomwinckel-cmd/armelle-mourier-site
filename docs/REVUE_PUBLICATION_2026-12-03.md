@@ -1,0 +1,42 @@
+# Revue de publication — Armelle Mourier · 3 décembre 2026
+
+**Statut : prévisualisation uniquement, pas de mise en production autorisée.**
+
+## Direction artistique
+- Accueil éditorial bleu nuit / papier, titre ample, composition typographique explicite si aucun visuel réel.
+- Aucun tableau synthétique attribué à Armelle. Le dépôt contient 12 fiches et aucun fichier de photographie dans les répertoires d'œuvres au moment du contrôle.
+- Chaque photographie réelle doit être fournie ou autorisée par la titulaire des droits, avec crédit, alt fidèle, dimensions et statut confirmés. Utiliser des versions web optimisées (WebP/JPEG, retirer les métadonnées EXIF sensibles). Vérifier portrait et couverture.
+- Galerie : image entière, sans recadrage des œuvres, cartels explicites et affichage sans JavaScript. Conserver les données et le CMS existants.
+
+## Garde-fous et obligations françaises
+| Sujet | Contrôle avant mise en ligne |
+| --- | --- |
+| Éditeur | Confirmer nom/statut juridique exact, mention EI si applicable, domiciliation professionnelle publiable, email, téléphone, inscription/identifiant selon activité, TVA si applicable et direction de publication. Ne pas publier des données personnelles non autorisées. |
+| Hébergeur | Vérifier entité contractante, adresse et téléphone auprès de Vercel ; vérifier la compatibilité du forfait avec un site professionnel/commercial. |
+| RGPD | Vérifier qui est responsable, quels prestataires accèdent aux données, journalisation, rétention, transferts et garanties ; renseigner les champs CMS. Proposition : limiter les simples demandes à 12 mois après dernier échange, à confirmer, et distinguer les pièces soumises aux obligations légales. Tenir un registre des traitements et définir une procédure de droits. |
+| Traceurs | Contrôler réseau et stockage sur la version déployée, y compris les réglages Vercel ; aucune police distante ni vidéo intégrée côté pages publiques dans cette révision. Si traceur non exempté, consentement préalable et refus aussi simple. |
+| Propriété intellectuelle | Autorisation sur les œuvres, photos, portrait, couverture, textes, citations, crédits et licences. La vente du support ne transfère pas automatiquement les droits d'auteur. |
+| Prix et vente | Le parcours est une demande d'information sans engagement, sans panier ni paiement, réservation automatique désactivée. Ne pas présenter une offre commerciale avec un prix fixé dissimulé ; renseigner prix réels TTC, frais et conditions avant offre/contrat, confirmer disponibilités. Si vente professionnelle aux consommateurs (y compris par email), prévoir informations précontractuelles, CGV applicables, garanties, médiateur désigné et coordonnées, droit de rétractation de 14 jours en principe pour vente à distance (exceptions légales appréciées au cas par cas, notamment sur mesure véritable), formulaire et modalités. Examiner l'obligation de fonctionnalité de rétractation si contrat conclu via interface en ligne. |
+| Accessibilité | Contraste, zoom, clavier, focus, images alt, absence de mouvement imposé ; tester réellement. Vérifier champ d'application des obligations d'accessibilité du commerce électronique et éventuelle exemption microentreprise de services. |
+| Sécurité | Vérifier HTTPS, protection des previews, authentification CMS effective, droits minimum, absence de secrets et état des routes cockpit : noindex ne constitue pas une protection d'accès. Aucun paramètre de production ni permission modifié. |
+
+La case releaseReviewed est volontairement fausse. Le noindex protège le référencement, pas la confidentialité ; le contrôle de publication doit rester humain. Ne pas fusionner avant validation du rendu, des tests et des éléments légaux. Ne pas cocher la case sans validation réelle.
+
+## Recette
+- npm ci ; npm run validate (CI existante). Vérifier compilation et pages.
+- Mobile 320/390 px, tablette, bureau ; clavier seul ; zoom 200 % ; JS désactivé.
+- Vérifier galerie, liens détail, contact direct et préremplissage, liens externes, photos réelles intégrales, absence de requêtes tierces non nécessaires.
+- Contrôler l'admin Decap (authentification et circuit de publication) sans modifier les permissions.
+- Vérifier statut de la preview et configuration de déploiement avant communication à Armelle.
+
+## Sources publiques consultées
+- https://entreprendre.service-public.gouv.fr/vosdroits/F37351 — mentions obligatoires (vérifié 13/10/2026).
+- https://www.cnil.fr/fr/passer-laction/rgpd-les-premieres-etapes
+- https://www.cnil.fr/fr/cookies-et-autres-traceurs/que-dit-la-loi
+- https://entreprendre.service-public.gouv.fr/vosdroits/F23455 — vente à distance.
+- https://entreprendre.service-public.gouv.fr/vosdroits/F33338 — médiation.
+- https://www.economie.gouv.fr/entreprises/gerer-son-entreprise-au-quotidien/gerer-un-commerce/professionnels-quelles-sont-vos-obligations-en-matiere-daffichage-des-prix
+- https://www.economie.gouv.fr/dgccrf/les-fiches-pratiques/professionnels-vos-produits-et-services-doivent-etre-conformes-la-directive-accessibilite
+- https://vercel.com/legal
+
+Cette revue n'est pas une certification juridique ; les faits propres à l'artiste et au déploiement restent à valider.

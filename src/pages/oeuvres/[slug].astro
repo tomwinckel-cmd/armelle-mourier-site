@@ -89,7 +89,7 @@ const breadcrumbLd = {
         <div class="frame-gallery overflow-hidden p-[7px]">
           <div class="aspect-[4/5] overflow-hidden">
             {a.image ? (
-              <img src={a.image} alt={a.alt} class="h-full w-full object-cover" loading="eager" decoding="async" />
+              <img src={a.image} alt={a.alt} class="h-full w-full bg-paper object-contain" loading="eager" decoding="async" />
             ) : (
               <ArtworkPlaceholder />
             )}
@@ -97,7 +97,7 @@ const breadcrumbLd = {
         </div>
         {!a.image && (
           <figcaption class="mt-3 text-sm italic text-cendre">
-            Visuel haute définition à venir — fragment d’atelier en attendant.
+            Photographie de cette œuvre à venir.
           </figcaption>
         )}
       </figure>
@@ -134,8 +134,8 @@ const breadcrumbLd = {
 
         <!-- ACQUISITION DOUCE -->
         <div class="mt-9 flex flex-col gap-4 sm:flex-row sm:flex-wrap sm:items-center">
-          {!sold && <a href={acquireUrl} class="btn btn-primary">{shop.cta.artwork}</a>}
-          {forSale && shop.enableReservation && (
+          {forSale && !sold && <a href={acquireUrl} class="btn btn-primary">{shop.cta.artwork}</a>}
+          {forSale && !sold && shop.enableReservation && (
             <a href={reserveUrl} class="btn btn-ghost">{shop.cta.reserve}</a>
           )}
           {sold && <span class="font-serif italic text-cendre">Œuvre vendue — merci.</span>}

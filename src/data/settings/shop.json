@@ -1,17 +1,16 @@
 {
-  "showPrices": false,
-  "defaultPriceLabel": "Prix sur demande",
-  "enableReservation": true,
+  "showPrices": true,
+  "defaultPriceLabel": "Prix à confirmer",
+  "enableReservation": false,
   "enableCatalogRequest": true,
   "cta": {
-    "artwork": "Demander cette œuvre",
+    "artwork": "Se renseigner sur cette œuvre",
     "info": "Recevoir les informations",
     "catalog": "Demander le catalogue",
     "reserve": "Réserver cette œuvre"
   },
   "contactSubjects": [
     "Acquisition d’une œuvre",
-    "Réservation d’une œuvre",
     "Demande de catalogue",
     "Exposition",
     "Résidence",

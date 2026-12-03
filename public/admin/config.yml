@@ -373,6 +373,14 @@ collections:
               - { name: status, label: "Statut / SIRET", widget: string, required: false, hint: "Ex. Artiste-auteur — SIRET 123 456 789 00012." }
               - { name: photoCredits, label: "Crédits photo des œuvres", widget: string, required: false }
               - { name: siteCredits, label: "Conception du site (crédit)", widget: string, required: false }
+              - { name: phone, label: "Téléphone professionnel public", widget: string, required: false }
+              - { name: registration, label: "Immatriculation applicable (SIREN / RNE / RCS)", widget: string, required: false }
+              - { name: vat, label: "Numéro de TVA si applicable", widget: string, required: false }
+              - { name: publicationDirector, label: "Direction de la publication", widget: string, required: false }
+              - { name: privacyRetention, label: "Durées de conservation des données et journaux", widget: text, required: false }
+              - { name: privacyRecipients, label: "Destinataires et prestataires réels", widget: text, required: false }
+              - { name: privacyTransfers, label: "Transferts hors EEE et garanties (ou absence vérifiée)", widget: text, required: false }
+              - { name: releaseReviewed, label: "Revue avant publication terminée", widget: boolean, default: false, required: false, hint: "Ne cocher qu’après vérification de toutes les obligations applicables et des paramètres réels." }
 
       - name: shop
         label: "Vente douce"

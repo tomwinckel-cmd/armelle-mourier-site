@@ -1,73 +1,41 @@
 ---
 import Base from '../layouts/Base.astro';
 import Trait from '../components/Trait.astro';
-import { site, contact } from '../data/site';
+import { site, contact, legal, legalReady } from '../data/site';
 ---
-<Base
-  title={`Politique de confidentialité — ${site.artistName}`}
-  description="Politique de confidentialité du site d’Armelle Mourier : traitement des données du formulaire de contact, finalité, conservation et droits."
-  keywords={['confidentialité', 'données personnelles', 'RGPD', 'Armelle Mourier']}
->
+<Base title={`Confidentialité — ${site.artistName}`} description="Informations sur les données personnelles et les droits des visiteurs.">
   <section class="shell pb-section pt-12 sm:pt-16">
     <p class="eyebrow mb-3">Vos données</p>
     <h1 class="text-h1 font-serif text-encre">Politique de confidentialité</h1>
     <Trait class="mt-5 text-or" width="7rem" />
-
     <div class="mt-10 max-w-prose space-y-8 text-noir/85">
-      <p class="rounded-sm border border-or/40 bg-or/5 px-4 py-3 text-sm text-noir/75">
-        Modèle prêt à compléter, à adapter à votre situation réelle (notamment si vous activez
-        Formspree, Netlify Forms ou un outil de statistiques). Texte modifiable dans
-        <code class="text-encre">src/pages/confidentialite.astro</code>.
-      </p>
-
+      {!legalReady && <p class="rounded-sm border border-or/40 bg-or/5 px-4 py-3 text-sm text-encre">Version de préparation : informations relatives aux prestataires, durées et transferts à valider avant publication.</p>}
       <div>
         <h2 class="text-h3 font-serif text-encre">Responsable du traitement</h2>
-        <p class="mt-3">
-          {site.artistName} — e-mail&nbsp;:
-          <a href={`mailto:${contact.email}`} class="link-quiet">{contact.email}</a>.
-        </p>
+        <p class="mt-3">{site.artistName}{legal.address ? ` — ${legal.address}` : ''}. Contact : <a class="link-quiet" href={`mailto:${contact.email}`}>{contact.email}</a>.</p>
       </div>
-
       <div>
-        <h2 class="text-h3 font-serif text-encre">Données collectées</h2>
-        <p class="mt-3">
-          Le formulaire de contact recueille votre nom, votre adresse e-mail et le contenu de votre
-          message. Ces informations sont utilisées uniquement pour répondre à votre demande
-          (acquisition d’une œuvre, exposition, presse, etc.).
-        </p>
-        <p class="mt-3">
-          Dans sa configuration par défaut, le formulaire ouvre votre logiciel de messagerie&nbsp;:
-          aucune donnée n’est stockée sur ce site. Si un service d’envoi (Formspree, Netlify Forms)
-          est activé, vos données transitent par ce prestataire&nbsp;; reportez-vous alors à sa
-          propre politique de confidentialité.
-        </p>
+        <h2 class="text-h3 font-serif text-encre">Contact et finalités</h2>
+        <p class="mt-3">Le formulaire prépare, dans votre navigateur, un courriel avec le sujet, votre message et, si vous le renseignez, votre nom. Il ouvre votre messagerie : il ne transmet pas directement ces données à un serveur de formulaire. Vous choisissez ensuite d’envoyer ou non ce courriel. L’adresse de votre messagerie et le contenu du message sont reçus lors de l’envoi.</p>
+        <p class="mt-3">Les échanges ordinaires sont traités pour répondre à votre demande (intérêt légitime). Pour une demande d’acquisition, les mesures précontractuelles sollicitées par vos soins constituent la base du traitement ; les obligations légales s’appliquent aux pièces qui doivent être conservées. Le message est nécessaire pour répondre ; le nom est facultatif. Aucun abonnement à une lettre d’information n’est créé.</p>
       </div>
-
       <div>
-        <h2 class="text-h3 font-serif text-encre">Durée de conservation</h2>
-        <p class="mt-3">
-          Les messages reçus sont conservés le temps nécessaire au traitement de votre demande,
-          puis archivés ou supprimés. [Préciser une durée si vous le souhaitez.]
-        </p>
+        <h2 class="text-h3 font-serif text-encre">Hébergement et destinataires</h2>
+        <p class="mt-3">L’hébergement peut impliquer des données techniques, comme l’adresse IP, les informations de connexion et les journaux nécessaires à la sécurité et à la fourniture du service. Les prestataires effectifs et leurs rôles sont décrits ci-dessous.</p>
+        <p class="mt-3">{legal.privacyRecipients || 'Destinataires et prestataires à confirmer.'}</p>
       </div>
-
       <div>
-        <h2 class="text-h3 font-serif text-encre">Cookies et mesure d’audience</h2>
-        <p class="mt-3">
-          Ce site n’utilise pas de cookie publicitaire. [Si vous ajoutez un outil de statistiques,
-          précisez-le ici et indiquez s’il dépose des cookies.]
-        </p>
+        <h2 class="text-h3 font-serif text-encre">Conservation et transferts</h2>
+        <p class="mt-3">{legal.privacyRetention || 'Durées ou critères de conservation des échanges, pièces légales et journaux techniques à confirmer.'}</p>
+        <p class="mt-3">{legal.privacyTransfers || 'Pays de traitement et garanties applicables aux éventuels transferts hors Espace économique européen à confirmer.'}</p>
       </div>
-
+      <div>
+        <h2 class="text-h3 font-serif text-encre">Traceurs et liens externes</h2>
+        <p class="mt-3">Le code des pages publiques n’intègre pas de publicité, de mesure d’audience ni de lecteur vidéo tiers chargé automatiquement. Les vidéos et réseaux sociaux sont proposés sous forme de liens externes ; les services tiers appliquent leurs propres politiques lorsque vous les ouvrez. Les éventuels traceurs techniques du service d’hébergement ou de l’administration doivent être recensés lors de la validation de la configuration réelle.</p>
+      </div>
       <div>
         <h2 class="text-h3 font-serif text-encre">Vos droits</h2>
-        <p class="mt-3">
-          Conformément au RGPD et à la loi «&nbsp;Informatique et Libertés&nbsp;», vous disposez d’un
-          droit d’accès, de rectification, d’effacement et d’opposition concernant vos données. Pour
-          l’exercer, écrivez à
-          <a href={`mailto:${contact.email}`} class="link-quiet">{contact.email}</a>.
-          Vous pouvez également introduire une réclamation auprès de la CNIL (www.cnil.fr).
-        </p>
+        <p class="mt-3">Selon les conditions prévues par le RGPD, vous pouvez demander l’accès à vos données, leur rectification, leur effacement, la limitation du traitement, vous opposer aux traitements fondés sur l’intérêt légitime et demander la portabilité lorsque celle-ci s’applique. Écrivez à <a class="link-quiet" href={`mailto:${contact.email}`}>{contact.email}</a>. Vous pouvez également saisir la <a class="link-quiet" href="https://www.cnil.fr/fr/plaintes">CNIL</a>.</p>
       </div>
     </div>
   </section>

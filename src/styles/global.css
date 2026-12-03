@@ -381,3 +381,17 @@ body[data-buttons="handline"] .btn-gold:hover {
   }
   .btn:hover { transform: none; }
 }
+
+/* Revue galerie éditoriale : focus lisible, contenu accessible même sans JavaScript. */
+:where(a, button, input, select, textarea):focus-visible {
+  outline: 2px solid rgb(var(--c-encre));
+  outline-offset: 4px;
+}
+.bg-encre :where(a, button):focus-visible, .atelier-hero :where(a, button):focus-visible {
+  outline-color: rgb(var(--c-paper));
+}
+.reveal { opacity: 1; transform: none; }
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto !important; }
+  *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+}
