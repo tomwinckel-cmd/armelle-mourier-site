@@ -31,7 +31,7 @@ export const shop = {
 
   /** Garde-fous d'extension future. */
   enableCheckout: false, // paiement en ligne — NON (garde-fou, non éditable)
-  enableReservation: settings.enableReservation !== false, // réserver une œuvre par contact
+  enableReservation: false, // aucune réservation ferme avant validation du parcours commercial
   enableCatalogRequest: settings.enableCatalogRequest !== false, // demander le catalogue
 
   /** Libellés d'appel à l'action (vente douce). */

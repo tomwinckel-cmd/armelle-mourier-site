@@ -152,13 +152,15 @@ const visualArtistLd = {
       <div class="mt-12 grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
         {featured.map((a, i) => (
           <a href={`/oeuvres/${a.slug}`} class="reveal group block" aria-label={`Voir la fiche : ${a.title}`}>
-            <figure class={`frame-gallery overflow-hidden p-[6px] ${i === 0 ? 'border-or/45' : 'border-paper/20'}`}>
+            <figure>
+              <div class={`frame-gallery overflow-hidden p-[6px] ${i === 0 ? 'border-or/45' : 'border-paper/20'}`}>
               <div class="aspect-[4/5] overflow-hidden bg-paper">
                 {a.image ? (
                   <img src={a.image} alt={a.alt} loading="lazy" decoding="async" width="800" height="1000" class="h-full w-full object-contain transition-transform duration-700 ease-soft group-hover:scale-[1.01]" />
                 ) : (
                   <ArtworkPlaceholder />
                 )}
+              </div>
               </div>
               <figcaption class="mt-4 flex flex-wrap items-baseline justify-between gap-3">
                 <span class="font-serif text-xl italic text-paper transition-colors group-hover:text-or">{a.title}</span>

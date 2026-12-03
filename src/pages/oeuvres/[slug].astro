@@ -25,7 +25,7 @@ const { artwork: a } = Astro.props;
 
 const forSale = isForSale(a);
 const sold = a.status === 'sold';
-const priceText = sold ? 'Vendue' : shop.showPrices ? priceLabel(a) : shop.defaultPriceLabel;
+const priceText = sold ? 'Vendue' : shop.showPrices && a.price ? priceLabel(a) : shop.defaultPriceLabel;
 
 // Champs affichés seulement s'ils existent (ne rien inventer).
 const facts = [
@@ -47,7 +47,7 @@ const reserveUrl = getArtworkRequestUrl(a, 'reservation');
 
 const description =
   a.description ??
-  `${a.title}${a.series ? ` — série ${a.series}` : ''}, œuvre originale d’Armelle Mourier. Prix sur demande, acquisition en lien direct avec l’artiste.`;
+  `${a.title}${a.series ? ` — série ${a.series}` : ''}, œuvre originale d’Armelle Mourier. Informations en lien direct avec l’artiste.`;
 
 const artworkLd = {
   '@context': 'https://schema.org',

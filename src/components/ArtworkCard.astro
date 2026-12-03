@@ -1,6 +1,6 @@
 ---
 import ArtworkPlaceholder from './ArtworkPlaceholder.astro';
-import { type Artwork, statusLabel, priceLabel, getArtworkRequestUrl, hasDetailPage } from '../data/artworks';
+import { type Artwork, statusLabel, priceLabel, getArtworkRequestUrl, hasDetailPage, isForSale } from '../data/artworks';
 import { theme } from '../data/theme';
 import { shop } from '../data/shop';
 
@@ -19,7 +19,7 @@ const cta = shop.cta.artwork;
 const priceText =
   a.status === 'sold'
     ? 'Vendue'
-    : shop.showPrices
+    : shop.showPrices && a.price
       ? priceLabel(a)
       : shop.defaultPriceLabel;
 
@@ -94,7 +94,7 @@ const metaParts = [a.technique, a.dimensions, a.year].filter(Boolean);
       >
         {hasDetailPage(a) ? 'Voir la fiche →' : 'Écrire à l’artiste →'}
       </a>
-      {a.status !== 'sold' && (
+      {isForSale(a) && a.status !== 'sold' && (
         <a
           href={askHref}
           class="font-medium text-encre underline decoration-or/60 decoration-1 underline-offset-4 transition-colors hover:decoration-or"

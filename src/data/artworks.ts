@@ -155,7 +155,7 @@ export function artworkImages(a: Artwork): string[] {
 /** Œuvre proposée à l'acquisition (page Disponibles) : flag explicite,
  *  sinon déduit du statut (tout sauf « vendue »). */
 export function isForSale(a: Artwork): boolean {
-  return a.showInAvailable ?? a.status !== 'sold';
+  return a.status !== 'sold' && (a.showInAvailable ?? true);
 }
 
 /** Œuvre dont la page détail est active (défaut : oui). */
