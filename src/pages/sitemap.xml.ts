@@ -8,6 +8,7 @@ import { site } from '../data/site';
 const staticPaths = [
   '/',
   '/oeuvres',
+  '/atelier-virtuel',
   '/disponibles',
   '/biographie',
   '/demarche',

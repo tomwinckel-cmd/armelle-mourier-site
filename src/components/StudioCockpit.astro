@@ -1,0 +1,393 @@
+---
+import { allArtworks as artworks, statusLabel } from '../data/artworks';
+import { exhibitions, splitExhibitions } from '../data/exhibitions';
+import { legalReady } from '../data/site';
+import { appearance } from '../data/theme';
+import { palettes } from '../lib/studio-options.mjs';
+import accueil from '../content/textes/accueil.json';
+import biographie from '../content/textes/biographie.json';
+import demarche from '../content/textes/demarche.json';
+import bleu from '../content/textes/bleu-cendres.json';
+import galerie from '../content/textes/oeuvres.json';
+const raw = import.meta.glob('../data/artworks/*.json', { eager:true, import:'default' });
+const artworkRecords = Object.fromEntries(Object.entries(raw).map(([path,value]) => [path.split('/').pop()!.replace(/\.json$/, ''),value]));
+const texts = { accueil, biographie, demarche, 'bleu-cendres':bleu, oeuvres:galerie };
+const withPhoto = artworks.filter(a => a.image.trim()).length;
+const { upcoming } = splitExhibitions();
+const repo = 'https://github.com/tomwinckel-cmd/armelle-mourier-site';
+---
+<div class="studio shell" data-studio data-artworks={JSON.stringify(artworkRecords)} data-texts={JSON.stringify(texts)} data-appearance={JSON.stringify(appearance)}>
+  <header class="studio-welcome">
+    <div>
+      <p class="studio-kicker">L’atelier numérique · Armelle Mourier</p>
+      <h1>Bonjour Armelle.</h1>
+      <p>Votre art, vos mots, vos rencontres. Choisissez simplement ce que vous souhaitez préparer aujourd’hui.</p>
+    </div>
+    <a class="studio-button light" href="/">Voir mon site <span aria-hidden="true">↗</span></a>
+  </header>
+  <div class="studio-notice" role="note">
+    <strong>Espace de préparation, sans publication automatique.</strong>
+    <p>Vous préparez un dossier sur votre appareil, vous le téléchargez, puis vous le transmettez à Tom par votre canal habituel. Aucun mot de passe, aucune photo originale, aucune donnée de client à saisir ici. Rien n’est envoyé au site ni enregistré par le navigateur à votre insu.</p>
+  </div>
+  <nav class="studio-jump" aria-label="Actions de l’atelier">
+    <a href="#atelier-oeuvres"><span aria-hidden="true">01</span><strong>Mes œuvres</strong><small>Ajouter, photographier, modifier</small></a>
+    <a href="#atelier-expos"><span aria-hidden="true">02</span><strong>Mes expositions</strong><small>Préparer une nouvelle date</small></a>
+    <a href="#atelier-textes"><span aria-hidden="true">03</span><strong>Mes textes</strong><small>Actualiser une introduction</small></a>
+    <a href="#atelier-ambiance"><span aria-hidden="true">04</span><strong>Mon ambiance</strong><small>Couleurs et présentation</small></a>
+    <a href="#atelier-aide"><span aria-hidden="true">05</span><strong>Demander de l’aide</strong><small>Un guide simple, sans compte</small></a>
+    <a href="#atelier-publication"><span aria-hidden="true">06</span><strong>Mettre en ligne</strong><small>Comprendre et vérifier</small></a>
+  </nav>
+  <dl class="studio-stats">
+    <div><dt>Fiches d’œuvres dans le site</dt><dd>{artworks.length}</dd></div>
+    <div><dt>Photographies renseignées</dt><dd>{withPhoto} / {artworks.length}</dd></div>
+    <div><dt>Expositions à venir</dt><dd>{upcoming.length}</dd></div>
+  </dl>
+  <noscript><p class="studio-notice">Activez JavaScript pour préparer les dossiers sur votre appareil. Vous pouvez toujours consulter le site et transmettre vos textes et photos à Tom.</p></noscript>
+  <section class="studio-panel" id="atelier-oeuvres" aria-labelledby="titre-oeuvres">
+    <div class="studio-sectionhead"><span class="studio-kicker">01 · Les œuvres</span><h2 id="titre-oeuvres">Ajouter ou modifier une œuvre</h2><p>Une fiche, une photographie web, quelques mots. Les autres informations restent facultatives.</p></div>
+    <form id="art-form">
+      <fieldset disabled data-enhance>
+        <legend>1. Choisir la fiche</legend>
+        <label for="art-choice">Que souhaitez-vous faire ?</label>
+        <select id="art-choice"><option value="">Créer une nouvelle œuvre</option>{Object.entries(artworkRecords).map(([key,value]) => <option value={key}>{(value as {title?:string}).title ?? key}</option>)}</select>
+        <div class="studio-fields">
+          <div><label for="art-title">Titre (obligatoire)</label><input id="art-title" name="title" required maxlength="160" /></div>
+          <div><label for="art-status">Disponibilité</label><select id="art-status" name="status"><option value="on-request">À confirmer</option><option value="available">Disponible</option><option value="reserved">Réservée</option><option value="sold">Vendue</option></select></div>
+          <div><label for="art-series">Série</label><input id="art-series" name="series" maxlength="160" /></div>
+          <div><label for="art-dimensions">Dimensions</label><input id="art-dimensions" name="dimensions" placeholder="Ex. 60 × 80 cm" maxlength="100" /></div>
+          <div><label for="art-technique">Technique</label><input id="art-technique" name="technique" maxlength="160" /></div>
+          <div><label for="art-year">Année</label><input id="art-year" name="year" inputmode="numeric" maxlength="20" /></div>
+          <div><label for="art-price">Prix TTC, si confirmé</label><input id="art-price" name="price" placeholder="Ex. 850 €" maxlength="80" /></div>
+        </div>
+        <label for="art-description">Quelques mots sur l’œuvre</label><textarea id="art-description" name="description" rows="4" maxlength="2000"></textarea>
+        <label class="studio-check"><input id="art-visible" type="checkbox" checked/> Afficher cette œuvre dans ma galerie</label>
+        <p class="studio-help">Décochez pour la retirer des pages publiques sans effacer sa fiche. Vous pourrez la remettre plus tard. Le dépôt et les anciennes images peuvent rester accessibles.</p>
+        <label class="studio-check"><input id="art-featured" name="featured" type="checkbox"/> Mettre en avant sur l’accueil</label>
+      </fieldset>
+      <fieldset disabled data-enhance>
+        <legend>2. Ajouter la photographie</legend>
+        <p id="art-current-photo" class="studio-help">Sans photo, la fiche indique « Photographie à venir ».</p>
+        <label for="art-image">Choisir une image (JPEG, PNG ou WebP, maximum 15 Mo)</label>
+        <input id="art-image" name="image" type="file" accept="image/jpeg,image/png,image/webp" aria-describedby="photo-help" />
+        <p class="studio-help" id="photo-help">Une copie web de 1 600 pixels maximum est créée sur votre appareil. L’original reste chez vous ; les métadonnées sont retirées par réencodage. Vérifiez le rendu des couleurs.</p>
+        <img id="art-preview" alt="Aperçu de la photographie sélectionnée" hidden class="studio-image"/>
+        <label for="art-alt">Description de l’image, pour les personnes malvoyantes</label><textarea id="art-alt" name="alt" rows="2" maxlength="300"></textarea>
+        <label class="studio-check"><input id="art-rights" type="checkbox"/> J’ai le droit de diffuser la photographie choisie et j’ai vérifié qu’elle ne contient pas de donnée privée.</label>
+      </fieldset>
+      <fieldset disabled data-enhance>
+        <legend>3. Préparer votre dossier</legend>
+        <p class="studio-help">Un fichier ZIP contient la fiche et, si vous avez choisi une photo, la copie web. Transmettez ce fichier à Tom. Une modification existante doit être comparée à la dernière version avant intégration.</p>
+        <div class="studio-actions"><button type="submit" class="studio-button">Télécharger le dossier</button><button type="reset" class="studio-button secondary">Effacer la saisie</button></div>
+        <p id="art-result" role="status" aria-live="polite" class="studio-result"></p>
+      </fieldset>
+    </form>
+    <details class="studio-details"><summary>Consulter mes {artworks.length} œuvres déjà enregistrées</summary>
+      <ul class="studio-list">{artworks.map(a => <li><div><strong>{a.title}</strong><small>{a.visible===false?'Masquée':'Visible'} · {statusLabel[a.status]} · {a.image ? 'Photo renseignée' : 'Photo à ajouter'}</small></div><div class="studio-actions quick-art-actions"><button type="button" class="studio-button secondary" data-edit-art={Object.keys(artworkRecords).find(k => k===a.slug || (artworkRecords[k] as {slug?:string}).slug===a.slug) ?? a.slug} disabled data-enhance-button>Modifier</button><button type="button" class="studio-button secondary" data-toggle-art={Object.keys(artworkRecords).find(k => k===a.slug || (artworkRecords[k] as {slug?:string}).slug===a.slug) ?? a.slug} aria-label={`${a.visible===false?'Remettre':'Masquer'} : ${a.title}`} disabled data-enhance-button>{a.visible===false?'Remettre':'Masquer'}</button></div></li>)}</ul>
+      <p class="studio-result" id="visibility-result" role="status" aria-live="polite"></p>
+    </details>
+  </section>
+  <section class="studio-panel" id="atelier-expos" aria-labelledby="titre-expos">
+    <div class="studio-sectionhead"><span class="studio-kicker">02 · Les rencontres</span><h2 id="titre-expos">Préparer une exposition</h2><p>Le titre et la date de début suffisent pour créer une proposition.</p></div>
+    <form id="expo-form">
+      <fieldset disabled data-enhance>
+        <legend>Votre prochaine date</legend>
+        <label for="expo-title">Titre (obligatoire)</label><input id="expo-title" name="title" required maxlength="160"/>
+        <div class="studio-fields">
+          <div><label for="expo-start">Date de début (obligatoire)</label><input id="expo-start" name="startDate" type="date" required/></div>
+          <div><label for="expo-end">Date de fin</label><input id="expo-end" name="endDate" type="date"/></div>
+          <div><label for="expo-location">Lieu</label><input id="expo-location" name="location" maxlength="200"/></div>
+          <div><label for="expo-city">Ville</label><input id="expo-city" name="city" maxlength="120"/></div>
+          <div><label for="expo-type">Type de rencontre</label><select id="expo-type" name="type"><option value="solo">Exposition personnelle</option><option value="group">Exposition collective</option><option value="residence">Résidence</option><option value="performance">Performance</option><option value="event">Autre événement</option></select></div>
+        </div>
+        <label for="expo-description">Description</label><textarea id="expo-description" name="description" rows="4" maxlength="2000"></textarea>
+        <div class="studio-actions"><button class="studio-button" type="submit">Télécharger le dossier</button><button class="studio-button secondary" type="reset">Effacer la saisie</button></div>
+        <p id="expo-result" class="studio-result" role="status" aria-live="polite"></p>
+      </fieldset>
+    </form>
+    <details class="studio-details"><summary>Voir les {exhibitions.length} événements déjà renseignés</summary><ul class="studio-list">{exhibitions.map(e => <li><div><strong>{e.title}</strong><small>{e.dateLabel} · {e.city ?? e.location ?? ''}</small></div></li>)}</ul></details>
+  </section>
+  <section class="studio-panel" id="atelier-textes" aria-labelledby="titre-textes">
+    <div class="studio-sectionhead"><span class="studio-kicker">03 · Vos mots</span><h2 id="titre-textes">Actualiser une introduction</h2><p>Retrouvez le texte de la version actuelle du site. Les autres passages de la page sont préservés.</p></div>
+    <form id="text-form">
+      <fieldset disabled data-enhance>
+        <legend>Texte à modifier</legend>
+        <label for="text-choice">Page</label><select id="text-choice"><option value="accueil">Accueil · texte d’univers</option><option value="oeuvres">Œuvres · introduction</option><option value="biographie">Biographie · introduction</option><option value="demarche">Démarche · introduction</option><option value="bleu-cendres">Bleu Cendres · introduction</option></select>
+        <label for="text-value">Votre texte (obligatoire)</label><textarea id="text-value" rows="8" required maxlength="5000"></textarea>
+        <div class="studio-actions"><button type="submit" class="studio-button">Télécharger le dossier</button><button type="button" class="studio-button secondary" id="text-restore">Revenir au texte du site</button></div>
+        <p id="text-result" class="studio-result" role="status" aria-live="polite"></p>
+      </fieldset>
+    </form>
+  </section>
+  <section class="studio-panel" id="atelier-ambiance" aria-labelledby="titre-ambiance">
+    <div class="studio-sectionhead"><span class="studio-kicker">04 · Votre signature</span><h2 id="titre-ambiance">Mon ambiance</h2><p>Choisissez parmi trois palettes pensées pour votre univers. Essayez librement : rien n’est publié.</p></div>
+    <form id="design-form"><fieldset disabled data-enhance>
+      <legend>Personnaliser mon site</legend>
+      <label for="design-preset">Couleurs</label><select id="design-preset">{Object.entries(palettes).map(([key,v])=><option value={key}>{v.label}</option>)}</select>
+      <label for="design-signature">Signature du nom</label><select id="design-signature"><option value="serif-italic">Italique, comme une signature</option><option value="serif-upright">Droite, comme un cartel</option></select>
+      <label for="design-density">Présentation des œuvres</label><select id="design-density"><option value="standard">Trois colonnes sur grand écran</option><option value="spacious">Deux colonnes, plus de respiration</option></select>
+      <label class="studio-check"><input id="design-texture" type="checkbox"/> Papier légèrement texturé</label>
+      <div id="design-preview" class="design-preview" aria-label="Aperçu indicatif de l’ambiance">
+        <div class="design-preview-head"><p class="studio-kicker">Aperçu</p><p id="design-sample-name">Armelle Mourier</p><p>Peindre comme on respire.</p></div><div id="design-sample-grid" class="design-preview-grid"><span>Œuvre 01</span><span>Œuvre 02</span><span>Œuvre 03</span></div>
+      </div>
+      <div class="studio-actions"><button type="submit" class="studio-button">Télécharger mon ambiance</button><button type="button" id="design-restore" class="studio-button secondary">Revenir à l’apparence actuelle</button></div>
+      <p class="studio-result" id="design-result" role="status" aria-live="polite"></p>
+    </fieldset></form>
+    <p class="studio-help">Les couleurs du site changent, jamais les photographies de vos œuvres. L'aperçu complet et les contrastes seront vérifiés avant publication.</p>
+  </section>
+  <section class="studio-panel" id="atelier-aide" aria-labelledby="titre-aide">
+    <div class="studio-sectionhead"><span class="studio-kicker">05 · Un coup de pouce</span><h2 id="titre-aide">L’assistant de l’atelier</h2><p>Un guide conversationnel local, fondé sur les fonctions réelles du site. Il ne consulte pas Internet, ne mémorise pas vos messages et ne publie rien.</p></div>
+    <form id="help-form"><fieldset disabled data-enhance>
+      <legend>Que souhaitez-vous faire ?</legend><div class="studio-actions help-chips">{['Masquer une œuvre','Ajouter une photo','Changer les couleurs','Préparer une exposition','Publier mon site','Voir une toile dans ma pièce'].map(q=><button type="button" class="studio-button secondary" data-help-q={q}>{q}</button>)}</div>
+      <label for="help-question">Ou posez votre question</label><input id="help-question" maxlength="240" autocomplete="off" placeholder="Comment remettre une œuvre ?" required/>
+      <button type="submit" class="studio-button">Demander de l’aide</button>
+      <div class="studio-notice" id="help-answer" role="status" aria-live="polite" hidden><strong id="help-title"></strong><p id="help-text"></p><a id="help-link" href="#atelier-oeuvres">Ouvrir cette rubrique →</a></div>
+    </fieldset></form>
+    <p class="studio-help">Ce guide fonctionne par mots-clés, pas par modèle de langage. Pour une question nouvelle ou une demande juridique, contactez le responsable du site.</p>
+  </section>
+  <section class="studio-panel" id="atelier-publication" aria-labelledby="titre-publication">
+    <div class="studio-sectionhead"><span class="studio-kicker">06 · Publier en confiance</span><h2 id="titre-publication">Du dossier au site</h2><p>Vous gardez le dernier mot sur vos œuvres et vos textes.</p></div>
+    <ol class="studio-steps"><li><strong>Préparer.</strong> Télécharger votre dossier, vérifier son contenu.</li><li><strong>Transmettre.</strong> Envoyer le dossier à Tom par le canal habituel. Ne pas déposer d’originaux haute définition ou de données de clients.</li><li><strong>Vérifier.</strong> Tom intègre le contenu, les tests vérifient le site, vous validez la prévisualisation.</li><li><strong>Publier.</strong> La mise en ligne est approuvée manuellement après le contrôle juridique.</li></ol>
+    <div class="studio-notice"><strong>{legalReady ? 'Informations juridiques renseignées : contrôle humain toujours nécessaire.' : 'Publication définitive : validation juridique en attente.'}</strong><p>Vérifier mentions légales, confidentialité, droits des images, prix, conditions de vente et médiation si applicable. La case de validation ne constitue pas un avis juridique.</p><div class="studio-actions"><a href="/mentions-legales">Mentions légales</a><a href="/confidentialite">Confidentialité</a></div></div>
+    <details class="studio-details"><summary>Connexions et aide technique (Tom)</summary>
+      <dl class="studio-connections"><div><dt>Site et galerie</dt><dd>Lecture de la version déployée · <a href="/">Ouvrir</a></dd></div><div><dt>Préparation des dossiers</dt><dd>Locale · aucune connexion nécessaire après chargement de la page</dd></div><div><dt>Éditeur Decap</dt><dd>Connexion non configurée · <a href="/admin/">État de l’éditeur</a></dd></div><div><dt>GitHub</dt><dd>Intégration manuelle par le propriétaire · <a href={repo}>Dépôt</a></dd></div><div><dt>Vercel</dt><dd>Prévisualisations liées aux PR · <a href={repo + '/pull/58'}>Voir la prévisualisation de travail</a></dd></div><div><dt>Sécurité et conformité</dt><dd><a href={repo + '/blob/ega/galerie-editoriale-2026-12-03/docs/REVUE_PUBLICATION_2026-12-03.md'}>Revue de publication</a></dd></div></dl>
+      <p class="studio-help">Ces informations décrivent le parcours prévu et la configuration du build ; elles ne sont pas un contrôle en temps réel des services.</p>
+    </details>
+  </section>
+</div>
+
+<style>
+  .studio{max-width:70rem;padding-block:2rem 5rem;color:rgb(var(--c-encre))}
+  .studio-welcome{background:rgb(var(--c-encre));color:rgb(var(--c-paper));padding:clamp(1.6rem,4vw,3.8rem);display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:1.6rem;border-radius:.75rem}
+  .studio-kicker{display:block;font-size:.8rem;letter-spacing:.11em;text-transform:uppercase;font-weight:700;line-height:1.6}
+  .studio-welcome h1{font-family:var(--font-serif);font-weight:400;font-size:clamp(2.6rem,6vw,4.8rem);line-height:1.1;margin:.65rem 0 1rem}
+  .studio-welcome p:last-child{max-width:45ch;line-height:1.65}
+  .studio-notice{margin:1.25rem 0;padding:1.1rem 1.3rem;background:rgb(var(--c-brume));border:1px solid rgb(var(--c-encre)/.24);border-left:4px solid rgb(var(--c-or));border-radius:.35rem;line-height:1.65}
+  .studio-notice p{margin:.35rem 0}
+  .studio-jump{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.8rem;margin:1.5rem 0}
+  .studio-jump a{padding:1rem;display:grid;gap:.45rem;background:rgb(var(--c-white));border:1px solid rgb(var(--c-encre)/.25);border-radius:.5rem;text-decoration:none;color:inherit;min-height:110px}
+  .studio-jump a:hover{border-color:rgb(var(--c-encre));text-decoration:underline;text-underline-offset:.2em}
+  .studio-jump a span{font-size:.77rem;font-weight:700}
+  .studio-jump a strong{font-family:var(--font-serif);font-size:clamp(1.05rem,3vw,1.4rem)}
+  .studio-jump small,.studio-list small{display:block;line-height:1.5;font-size:.85rem}
+  .studio-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.7rem;margin:1.5rem 0 2rem}
+  .studio-stats div{padding:.8rem;border-top:1px solid rgb(var(--c-encre)/.3)}
+  .studio-stats dt{font-size:.8rem;line-height:1.4}
+  .studio-stats dd{font-family:var(--font-serif);font-size:clamp(1.5rem,4vw,2.4rem);margin:.3rem 0 0}
+  .studio-panel{padding:clamp(1rem,3vw,2.4rem);background:rgb(var(--c-white));border:1px solid rgb(var(--c-encre)/.24);border-radius:.7rem;margin:1.3rem 0;scroll-margin-top:7rem}
+  .studio-sectionhead h2{font-family:var(--font-serif);font-weight:400;font-size:clamp(1.7rem,4vw,2.7rem);line-height:1.2;margin:.4rem 0 .7rem}
+  .studio-sectionhead p{line-height:1.6;max-width:66ch}
+  .studio fieldset{margin:1.5rem 0 0;padding:1rem 0 0;border:0;border-top:1px solid rgb(var(--c-encre)/.25);min-width:0}
+  .studio legend{font-weight:700;font-size:1.1rem;padding-right:.6rem}
+  .studio label{display:block;font-weight:700;font-size:.95rem;margin:.9rem 0 .35rem;line-height:1.5}
+  .studio input:not([type=checkbox]),.studio select,.studio textarea{width:100%;max-width:100%;min-height:48px;padding:.7rem .8rem;border:1px solid rgb(var(--c-encre)/.52);background:rgb(var(--c-paper));color:rgb(var(--c-encre));border-radius:.3rem;font-size:1rem;line-height:1.5}
+  .studio textarea{resize:vertical}
+  .studio input[type=file]{padding:.4rem}
+  .studio input[type=file]::file-selector-button{padding:.55rem;border:1px solid rgb(var(--c-encre)/.5);border-radius:.3rem;background:rgb(var(--c-white));color:rgb(var(--c-encre));margin-right:.5rem;font:inherit}
+  .studio .studio-check{display:flex;align-items:flex-start;gap:.65rem;min-height:44px;font-weight:500;cursor:pointer}
+  .studio-check input{width:1.3rem;height:1.3rem;flex:none;margin-top:.18rem;accent-color:rgb(var(--c-encre))}
+  .studio-fields{display:grid;grid-template-columns:1fr;gap:0 1rem}
+  .studio-help{font-size:.9rem;line-height:1.6;margin:.5rem 0}
+  .studio-image{max-height:300px;max-width:100%;object-fit:contain;margin:.8rem 0;border:1px solid rgb(var(--c-encre)/.25)}
+  .studio-actions{display:flex;flex-wrap:wrap;gap:.7rem;margin-top:1rem;align-items:center}
+  .studio-button{display:inline-flex;min-height:48px;align-items:center;justify-content:center;gap:.5rem;padding:.7rem 1rem;font-weight:700;text-decoration:none;background:rgb(var(--c-encre));color:rgb(var(--c-paper));border:1px solid rgb(var(--c-encre));border-radius:.35rem;cursor:pointer;line-height:1.4}
+  .studio-button.light,.studio-button.secondary{background:rgb(var(--c-paper));color:rgb(var(--c-encre));border-color:rgb(var(--c-encre)/.55)}
+  .studio-button:disabled{opacity:.55;cursor:wait}
+  .studio :is(a,button,input,textarea,select,summary):focus-visible{outline:3px solid rgb(var(--c-blue-pigment));outline-offset:3px}
+  .studio-welcome :is(a,button):focus-visible{outline-color:rgb(var(--c-paper))}
+  .studio-result{margin:.6rem 0 0;min-height:1.5em;font-weight:700;line-height:1.5}
+  .studio-result[data-error=true]{color:#8e2f27}
+  .studio-details{margin-top:1.6rem;border-top:1px solid rgb(var(--c-encre)/.24);padding-top:.6rem}
+  .studio-details summary{cursor:pointer;min-height:44px;padding:.7rem 0;font-weight:700;line-height:1.5}
+  .studio-list{list-style:none;padding:0}
+  .studio-list li{display:flex;justify-content:space-between;align-items:center;gap:1rem;border-bottom:1px solid rgb(var(--c-encre)/.18);padding:.8rem 0}
+  .studio-list li div{min-width:0;overflow-wrap:anywhere}
+  .studio-list a,.studio-connections a,.studio-notice a{color:inherit;text-decoration:underline;text-underline-offset:.2em}
+  .studio-steps{padding-left:1.5rem;line-height:1.65;list-style:decimal}
+  .studio-steps li{padding:.35rem 0}
+  .studio-connections div{padding:.75rem 0;border-bottom:1px solid rgb(var(--c-encre)/.15)}
+  .studio-connections dt{font-weight:700}
+  .studio-connections dd{margin:.25rem 0;overflow-wrap:anywhere}
+  [hidden]{display:none!important}
+  @media(min-width:640px){.studio-fields{grid-template-columns:repeat(2,minmax(0,1fr))}}
+  @media(min-width:900px){.studio-jump{grid-template-columns:repeat(3,minmax(0,1fr))}}
+  .design-preview{margin:1rem 0;border:1px solid #6b7280;border-radius:.4rem;overflow:hidden;background:var(--sample-paper,#f4efe3);color:var(--sample-ink,#15223b)}
+  .design-preview-head{padding:1.4rem;background:var(--sample-ink,#15223b);color:var(--sample-paper,#f4efe3);border-bottom:3px solid var(--sample-gold,#a2762e)}
+  #design-sample-name{font-family:Georgia,serif;font-size:clamp(1.7rem,4vw,2.7rem);margin:.6rem 0}
+  .design-preview-grid{padding:1rem;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.6rem}
+  .design-preview-grid span{min-height:84px;display:grid;place-items:center;text-align:center;padding:.3rem;border:1px solid var(--sample-ink);font-family:Georgia,serif}
+  .help-chips .studio-button{font-weight:500;min-height:44px;font-size:.9rem}
+  .quick-art-actions{margin-top:0;flex-shrink:0;justify-content:flex-end}
+  .quick-art-actions .studio-button{font-size:.85rem;min-height:44px;padding:.5rem .75rem}
+  @media(max-width:540px){.studio-list li{flex-wrap:wrap}.quick-art-actions{width:100%;justify-content:flex-start}.quick-art-actions .studio-button{width:auto}}
+  @media(max-width:380px){.studio-jump{grid-template-columns:1fr}.studio-stats{grid-template-columns:1fr}.studio-button{width:100%}}
+</style>
+
+<script>
+  import { makeZip, encodeText, slugify, validDate } from '../lib/cockpit-export.mjs';
+  import { palettes, normalizeAppearance, atelierHelp } from '../lib/studio-options.mjs';
+  const root = document.querySelector<HTMLElement>('[data-studio]');
+  if (root) {
+    type RecordData = Record<string, unknown>;
+    const records = JSON.parse(root.dataset.artworks ?? '{}') as Record<string, RecordData>;
+    const texts = JSON.parse(root.dataset.texts ?? '{}') as Record<string, RecordData>;
+    const own = (o:object,k:string) => Object.prototype.hasOwnProperty.call(o,k);
+    const get = <T extends HTMLElement>(id:string) => document.getElementById(id) as T;
+    const value = (id:string) => get<HTMLInputElement|HTMLTextAreaElement|HTMLSelectElement>(id).value.trim();
+    const set = (id:string,v:unknown) => {get<HTMLInputElement|HTMLTextAreaElement|HTMLSelectElement>(id).value=typeof v==='string'?v:'';};
+    const checked = (id:string) => get<HTMLInputElement>(id).checked;
+    const report = (id:string,message:string,error=false) => {const e=get(id);e.textContent=message;e.dataset.error=String(error);};
+    const jsonFile = (name:string, data:RecordData) => ({name,bytes:encodeText(JSON.stringify(data,null,2)+'\n')});
+    function download(name:string, entries:{name:string,bytes:Uint8Array}[]) {
+      const instructions = encodeText('Dossier de préparation — Armelle Mourier\nNe pas publier sans revue humaine et juridique.\nComparer les fichiers à la dernière version du dépôt avant intégration.\nDéposer uniquement les fichiers src/ et public/ après contrôle ; ce README ne doit pas être publié.\n');
+      const archive = makeZip([...entries,{name:'LIRE-MOI.txt',bytes:instructions}]);
+      const url=URL.createObjectURL(new Blob([archive],{type:'application/zip'}));
+      const link=document.createElement('a');link.href=url;link.download=name+'.zip';document.body.append(link);link.click();link.remove();
+      window.setTimeout(()=>URL.revokeObjectURL(url),60_000);
+    }
+    const errorText = (e:unknown) => e instanceof Error ? e.message : 'Une erreur est survenue. Réessayez sans photo ou contactez Tom.';
+    function bindForm(formId:string,statusId:string,action:()=>void|Promise<void>){
+      const form=get<HTMLFormElement>(formId);
+      form.addEventListener('submit',async e=>{
+        e.preventDefault();
+        const button=form.querySelector<HTMLButtonElement>('button[type=submit]');
+        if(button?.disabled)return;
+        if(button)button.disabled=true;
+        report(statusId,'Préparation du dossier…');
+        try{await action();report(statusId,'Dossier préparé. Retrouvez le fichier ZIP dans vos téléchargements ; rien n’a été transmis au site.');}
+        catch(e){report(statusId,errorText(e),true);}
+        finally{if(button)button.disabled=false;}
+      });
+      form.addEventListener('reset',()=>report(statusId,''));
+    }
+    const artForm=get<HTMLFormElement>('art-form');
+    const artChoice=get<HTMLSelectElement>('art-choice');
+    const input=get<HTMLInputElement>('art-image');
+    const preview=get<HTMLImageElement>('art-preview');
+    let previewUrl='';
+    function clearPreview(){if(previewUrl)URL.revokeObjectURL(previewUrl);previewUrl='';preview.hidden=true;preview.removeAttribute('src');}
+    function loadArtwork(){
+      clearPreview();input.value='';get<HTMLInputElement>('art-rights').checked=false;
+      const key=artChoice.value;const a=key&&own(records,key)?records[key]:{};
+      for(const field of ['title','series','dimensions','technique','year','price','description','alt'])set('art-'+field,a[field]);
+      set('art-status',a.status??'on-request');
+      get<HTMLInputElement>('art-featured').checked=a.featured===true;
+      get<HTMLInputElement>('art-visible').checked=a.visible!==false;
+      get('art-current-photo').textContent=a.image?'La photographie actuelle est conservée si vous n’en choisissez pas de nouvelle.':'Sans photo, la fiche indique « Photographie à venir ».';
+      report('art-result','');
+    }
+    artChoice.addEventListener('change',loadArtwork);
+    root.querySelectorAll<HTMLButtonElement>('[data-edit-art]').forEach(button=>button.addEventListener('click',()=>{
+      const key=button.dataset.editArt??'';
+      if(!own(records,key))return;
+      artChoice.value=key;loadArtwork();artChoice.focus();artChoice.scrollIntoView({block:'center'});
+    }));
+    root.querySelectorAll<HTMLButtonElement>('[data-toggle-art]').forEach(button=>button.addEventListener('click',()=>{
+      const key=button.dataset.toggleArt??'';
+      if(!own(records,key)||!/^[-a-z0-9]+$/.test(key))return;
+      const previous=records[key],visible=previous.visible===false;
+      try{
+        download('armelle-'+(visible?'remettre-':'masquer-')+key,[jsonFile('src/data/artworks/'+key+'.json',{...previous,visible})]);
+        report('visibility-result',(visible?'Remise en galerie':'Retrait de la galerie')+' : dossier préparé. La version en ligne ne change pas avant validation.');
+      }catch(e){report('visibility-result',errorText(e),true);}
+    }));
+    artForm.addEventListener('reset',()=>window.setTimeout(loadArtwork,0));
+    input.addEventListener('change',()=>{
+      clearPreview();get<HTMLInputElement>('art-rights').checked=false;
+      const f=input.files?.[0];if(!f)return;
+      if(!['image/jpeg','image/png','image/webp'].includes(f.type)||f.size>15*1024*1024){input.value='';report('art-result','Choisissez un JPEG, PNG ou WebP de 15 Mo maximum.',true);return;}
+      previewUrl=URL.createObjectURL(f);preview.src=previewUrl;preview.hidden=false;
+      report('art-result','Photo sélectionnée localement. Elle ne sera pas envoyée.');
+    });
+    async function optimize(file:File){
+      if(!['image/jpeg','image/png','image/webp'].includes(file.type)||file.size>15*1024*1024)throw new Error('Format ou taille de photo non autorisé.');
+      const head=new Uint8Array(await file.slice(0,12).arrayBuffer());
+      const jpeg=head[0]===255&&head[1]===216&&head[2]===255;
+      const png=[137,80,78,71,13,10,26,10].every((v,i)=>head[i]===v);
+      const webp=String.fromCharCode(...head.slice(0,4))==='RIFF'&&String.fromCharCode(...head.slice(8,12))==='WEBP';
+      if(!jpeg&&!png&&!webp)throw new Error('Le fichier choisi n’est pas une photographie JPEG, PNG ou WebP valide.');
+      const img=await createImageBitmap(file);
+      try{
+        const ratio=Math.min(1,1600/Math.max(img.width,img.height));
+        const canvas=document.createElement('canvas');canvas.width=Math.max(1,Math.round(img.width*ratio));canvas.height=Math.max(1,Math.round(img.height*ratio));
+        const ctx=canvas.getContext('2d');if(!ctx)throw new Error('Votre navigateur ne peut pas préparer la photo.');
+        ctx.fillStyle='#fff';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.drawImage(img,0,0,canvas.width,canvas.height);
+        let blob=await new Promise<Blob|null>(resolve=>canvas.toBlob(resolve,'image/webp',.86));
+        if(!blob||blob.type!=='image/webp')blob=await new Promise<Blob|null>(resolve=>canvas.toBlob(resolve,'image/jpeg',.86));
+        if(!blob||!['image/webp','image/jpeg'].includes(blob.type)||blob.size>2*1024*1024)throw new Error('La copie web est trop volumineuse. Choisissez une photo moins grande.');
+        return {bytes:new Uint8Array(await blob.arrayBuffer()),ext:blob.type==='image/webp'?'webp':'jpg'};
+      }finally{img.close();}
+    }
+    bindForm('art-form','art-result',async()=>{
+      const key=artChoice.value;
+      const prior=key&&own(records,key)?structuredClone(records[key]):{};
+      const title=value('art-title');
+      const fileKey=key||slugify(title);
+      if(!title||!fileKey||!/^[-a-z0-9]+$/.test(fileKey))throw new Error('Renseignez un titre utilisable.');
+      if(!key&&(own(records,fileKey)||Object.values(records).some(a=>a.slug===fileKey)))throw new Error('Une œuvre porte déjà ce titre. Choisissez la fiche existante ou un titre distinct.');
+      const a:RecordData={...prior,title,slug:prior.slug??fileKey,id:prior.id??fileKey,status:value('art-status'),featured:checked('art-featured'),visible:checked('art-visible')};
+      for(const field of ['series','dimensions','technique','year','price','description','alt'])a[field]=value('art-'+field);
+      if(!key){a.detailEnabled=true;a.image='';a.images=[];}
+      const entries:{name:string,bytes:Uint8Array}[]=[];
+      const f=input.files?.[0];
+      if(f){
+        if(!value('art-alt'))throw new Error('Décrivez la photographie pour les personnes malvoyantes.');
+        if(!checked('art-rights'))throw new Error('Confirmez votre droit de diffuser cette photographie.');
+        const optimized=await optimize(f);
+        const filename=fileKey+'-'+Date.now()+'.'+optimized.ext;
+        a.image='/uploads/oeuvres/'+filename;
+        entries.push({name:'public/uploads/oeuvres/'+filename,bytes:optimized.bytes});
+      }
+      if(a.image&&!a.alt)throw new Error('Une description de la photographie est nécessaire.');
+      entries.push(jsonFile('src/data/artworks/'+fileKey+'.json',a));
+      download('armelle-oeuvre-'+fileKey,entries);
+    });
+    bindForm('expo-form','expo-result',()=>{
+      const title=value('expo-title'),startDate=value('expo-start'),endDate=value('expo-end');
+      const slug=slugify(title);
+      if(!title||!slug||!validDate(startDate)||(endDate&&(!validDate(endDate)||endDate<startDate)))throw new Error('Vérifiez le titre et les dates : la fin ne peut pas précéder le début.');
+      const id=startDate+'-'+slug;
+      const data:RecordData={id,title,startDate,endDate,location:value('expo-location'),city:value('expo-city'),type:value('expo-type'),description:value('expo-description')};
+      download('armelle-exposition-'+id,[jsonFile('src/data/exhibitions/'+id+'.json',data)]);
+    });
+    const textChoice=get<HTMLSelectElement>('text-choice');
+    const textValue=get<HTMLTextAreaElement>('text-value');
+    function restoreText(){
+      const key=textChoice.value,a=texts[key];if(!a)return;
+      textValue.value=String(key==='accueil'?(a.universe as RecordData).text:key==='oeuvres'?a.intro:a.lead);
+      report('text-result','');
+    }
+    textChoice.addEventListener('change',restoreText);
+    get('text-restore').addEventListener('click',restoreText);
+    bindForm('text-form','text-result',()=>{
+      const key=textChoice.value;
+      if(!own(texts,key)||!textValue.value.trim())throw new Error('Le texte ne peut pas être vide.');
+      const data=structuredClone(texts[key]);
+      if(key==='accueil')(data.universe as RecordData).text=textValue.value.trim();
+      else if(key==='oeuvres')data.intro=textValue.value.trim();else data.lead=textValue.value.trim();
+      download('armelle-texte-'+key,[jsonFile('src/content/textes/'+key+'.json',data)]);
+    });
+    const currentAppearance=normalizeAppearance(JSON.parse(root.dataset.appearance??'{}'));
+    function designState(){return normalizeAppearance({preset:value('design-preset'),signature:value('design-signature'),density:value('design-density'),texture:checked('design-texture')});}
+    function updateDesign(){
+      const state=designState(),p=palettes[state.preset],preview=get('design-preview');
+      preview.style.setProperty('--sample-paper',p.paper);preview.style.setProperty('--sample-ink',p.blueDeep);preview.style.setProperty('--sample-gold',p.ochreGold);
+      get('design-sample-name').style.fontStyle=state.signature==='serif-italic'?'italic':'normal';
+      get('design-sample-grid').style.gridTemplateColumns=state.density==='spacious'?'repeat(2,minmax(0,1fr))':'repeat(3,minmax(0,1fr))';
+      get('design-sample-grid').style.backgroundImage=state.texture?'linear-gradient(115deg,transparent,rgba(130,100,45,.08))':'none';
+    }
+    function restoreDesign(){set('design-preset',currentAppearance.preset);set('design-signature',currentAppearance.signature);set('design-density',currentAppearance.density);get<HTMLInputElement>('design-texture').checked=currentAppearance.texture;updateDesign();report('design-result','');}
+    get('design-form').addEventListener('change',updateDesign);
+    get('design-restore').addEventListener('click',restoreDesign);
+    bindForm('design-form','design-result',()=>{download('armelle-ambiance',[jsonFile('src/data/settings/appearance.json',designState())]);});
+    function help(question:string){
+      const answer=atelierHelp(question);
+      get('help-title').textContent=answer.title;get('help-text').textContent=answer.text;get<HTMLAnchorElement>('help-link').href=answer.target;
+      get('help-answer').hidden=false;
+    }
+    get('help-form').addEventListener('submit',event=>{event.preventDefault();help(value('help-question'));});
+    root.querySelectorAll<HTMLButtonElement>('[data-help-q]').forEach(button=>button.addEventListener('click',()=>{const q=button.dataset.helpQ??'';set('help-question',q);help(q);}));
+    root.querySelectorAll<HTMLButtonElement>('[data-enhance-button]').forEach(button=>button.disabled=false);
+    loadArtwork();restoreText();restoreDesign();
+    root.querySelectorAll<HTMLFieldSetElement>('fieldset[data-enhance]').forEach(field=>field.disabled=false);
+  }
+</script>

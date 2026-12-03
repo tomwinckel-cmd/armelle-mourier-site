@@ -7,6 +7,14 @@
     "address": "",
     "status": "",
     "photoCredits": "",
-    "siteCredits": ""
+    "siteCredits": "",
+    "phone": "",
+    "registration": "",
+    "vat": "",
+    "publicationDirector": "",
+    "privacyRetention": "",
+    "privacyTransfers": "",
+    "privacyRecipients": "",
+    "releaseReviewed": false
   }
 }

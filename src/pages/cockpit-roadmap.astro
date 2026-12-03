@@ -1,14 +1,3 @@
 ---
-// Alias / page secondaire du cockpit (conservée pour les liens existants et la
-// documentation). L'entrée interne PRINCIPALE est désormais /cockpit.
-// noindex, hors navigation publique. Même contenu (composant partagé).
-import Base from '../layouts/Base.astro';
-import CockpitDashboard from '../components/CockpitDashboard.astro';
+return Astro.redirect('/cockpit', 302);
 ---
-<Base
-  title="Cockpit artiste — centre opérationnel"
-  description="Cockpit interne (préparer · publier · protéger · organiser) — outil non public."
-  noindex={true}
->
-  <CockpitDashboard />
-</Base>

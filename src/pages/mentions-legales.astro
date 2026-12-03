@@ -1,11 +1,11 @@
 ---
 import Base from '../layouts/Base.astro';
 import Trait from '../components/Trait.astro';
-import { site, contact, legal, host } from '../data/site';
+import { site, contact, legal, host, legalReady } from '../data/site';
 
 // Champs renseignés par l'artiste depuis l'admin (Réglages → Site & mentions légales).
 const todo = (v: string, label: string) => v || `[${label} — à compléter]`;
-const missing = !legal.address || !legal.status;
+const missing = !legalReady;
 ---
 <Base
   title={`Mentions légales — ${site.artistName}`}
@@ -20,8 +20,7 @@ const missing = !legal.address || !legal.status;
     <div class="mt-10 max-w-prose space-y-8 text-noir/85">
       {missing && (
         <p class="rounded-sm border border-or/40 bg-or/5 px-4 py-3 text-sm text-noir/75">
-          Informations en cours de complétion : les éléments entre crochets seront renseignés
-          prochainement.
+          Version de préparation : les informations légales doivent être validées avant ouverture au public.
         </p>
       )}
 
@@ -30,14 +29,17 @@ const missing = !legal.address || !legal.status;
         <p class="mt-3">
           {site.artistName}, artiste peintre et plasticienne.<br />
           {todo(legal.address, 'Adresse postale')}<br />
-          {todo(legal.status, 'Statut / SIRET')}<br />
+          {todo(legal.status, 'Statut juridique')}<br />
+          {legal.registration && <>{legal.registration}<br /></>}
+          {legal.vat && <>TVA : {legal.vat}<br /></>}
+          Téléphone : {todo(legal.phone, 'Téléphone professionnel')}<br />
           E-mail&nbsp;: <a href={`mailto:${contact.email}`} class="link-quiet">{contact.email}</a>
         </p>
       </div>
 
       <div>
         <h2 class="text-h3 font-serif text-encre">Directeur de la publication</h2>
-        <p class="mt-3">{site.artistName}.</p>
+        <p class="mt-3">{todo(legal.publicationDirector, 'Direction de la publication')}.</p>
       </div>
 
       <div>
@@ -53,10 +55,11 @@ const missing = !legal.address || !legal.status;
       <div>
         <h2 class="text-h3 font-serif text-encre">Propriété intellectuelle</h2>
         <p class="mt-3">
-          L’ensemble des œuvres, images, textes et éléments graphiques présents sur ce site est la
-          propriété exclusive de {site.artistName}, sauf mention contraire. Toute reproduction,
-          représentation ou diffusion, totale ou partielle, sans autorisation écrite préalable, est
-          interdite et constituerait une contrefaçon au sens du Code de la propriété intellectuelle.
+          Les œuvres d’Armelle Mourier sont protégées par le droit d’auteur. Les photographies,
+          textes et autres contenus restent la propriété de leurs titulaires respectifs.
+          Toute utilisation requérant une autorisation doit faire l’objet d’un accord préalable,
+          sous réserve des exceptions prévues par le Code de la propriété intellectuelle.
+          L’acquisition d’une œuvre matérielle n’emporte pas cession des droits d’auteur.
         </p>
       </div>
 
@@ -65,7 +68,7 @@ const missing = !legal.address || !legal.status;
         <p class="mt-3">
           Photographies des œuvres&nbsp;: {legal.photoCredits || '[à préciser]'}.
           {legal.siteCredits && <>Conception et développement du site&nbsp;: {legal.siteCredits}. </>}
-          Typographies&nbsp;: Fraunces et Mulish (Google Fonts, licence libre).
+          Typographies : polices système du visiteur.
         </p>
       </div>
 

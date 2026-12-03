@@ -6,11 +6,13 @@ import { site } from '../data/site';
 import { theme } from '../data/theme';
 import { pages } from '../content/pages';
 import { bleuCendres } from '../content/bio';
-import { featuredArtworks, availableArtworks } from '../data/artworks';
+import { artworks, featuredArtworks, availableArtworks, hasDetailPage } from '../data/artworks';
 import { splitExhibitions } from '../data/exhibitions';
 
 const { upcoming, past } = splitExhibitions();
-const featured = featuredArtworks.length ? featuredArtworks.slice(0, 3) : availableArtworks.slice(0, 3);
+const selection = (featuredArtworks.length ? featuredArtworks : availableArtworks).filter(hasDetailPage);
+const featured = [...selection.filter(a => a.image), ...selection.filter(a => !a.image)].slice(0, 3);
+const heroArtwork = featured.find(a => a.image) ?? artworks.find(a => a.image && hasDetailPage(a));
 const recent = [...upcoming, ...past].slice(0, 3);
 
 // Faits factuels de Bleu Cendres (sans prix sur la home).
@@ -57,48 +59,52 @@ const visualArtistLd = {
   ]}
   jsonld={[websiteLd, visualArtistLd]}
 >
-  <!-- A — HERO -->
-  <section class="shell grid items-center gap-12 pb-section pt-10 sm:pt-16 lg:min-h-[84vh] lg:grid-cols-[0.92fr_1.08fr] lg:gap-16">
-    <div class="reveal is-visible">
-      <p class="eyebrow mb-5">{theme.hero.eyebrow}</p>
-      <h1 class="signature text-display text-encre">{site.artistName}</h1>
-      {theme.hero.showSignatureLine && <Trait class="mt-4 text-or" width="12rem" />}
-      <p class="mt-3 text-sm uppercase tracking-[0.18em] text-cendre">Atelier · {site.city}, {site.region}</p>
-      <p class="mt-8 max-w-prose font-serif text-2xl italic leading-snug text-encre sm:text-3xl">{site.manifesto}</p>
-      <p class="mt-5 max-w-prose leading-relaxed text-noir/75">{theme.hero.lead}</p>
-      <ul class="mt-10 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
-        <li><a href="/oeuvres" class="btn btn-primary">Découvrir les œuvres</a></li>
-        <li><a href="/disponibles" class="btn btn-ghost">Œuvres disponibles</a></li>
-        <li><a href="/contact" class="btn btn-gold">Écrire à l’artiste</a></li>
-      </ul>
-    </div>
-
-    <div class="reveal is-visible">
-      {/* Carte de visite agrandie : fragment pictural monté sur papier, posé en asymétrie. */}
-      <figure class="relative mx-auto max-w-xs sm:max-w-sm lg:ml-auto lg:mr-0 lg:max-w-none lg:translate-y-4">
-        {theme.hero.showArtworkFragment && (
-          <div
-            class="absolute -inset-6 -z-10"
-            aria-hidden="true"
-            style="background: radial-gradient(60% 60% at 72% 18%, rgb(var(--c-blue-soft) / calc(0.22 * var(--fragment-strength))), transparent 72%);"
-          ></div>
-        )}
-        <div class="frame-gallery overflow-hidden p-[7px] lg:rotate-[1.6deg]">
-          <div class="aspect-[4/5] overflow-hidden">
-            {featured[0]?.image ? (
-              <img src={featured[0].image} alt={featured[0].alt} class="h-full w-full object-cover" loading="eager" decoding="async" />
-            ) : (
-              <ArtworkPlaceholder />
-            )}
-          </div>
+  <!-- Une ouverture éditoriale : l’œuvre avant l’interface. -->
+  <section class="atelier-hero">
+    <div class="shell atelier-hero__grid">
+      <div class="atelier-hero__copy">
+        <p class="atelier-kicker">{theme.hero.eyebrow} <span aria-hidden="true">·</span> {site.city}, {site.region}</p>
+        <h1 class="atelier-name">{site.artistName}</h1>
+        {theme.hero.showSignatureLine && <Trait class="mt-5 text-or" width="9rem" />}
+        <p class="atelier-manifesto">{site.manifesto}</p>
+        <p class="atelier-lead">{theme.hero.lead}</p>
+        <div class="atelier-actions">
+          <a href="/oeuvres" class="atelier-primary">Entrer dans la galerie <span aria-hidden="true">↗</span></a>
+          <a href="/demarche" class="atelier-secondary">La démarche artistique <span aria-hidden="true">→</span></a>
         </div>
-        <figcaption class="mt-4 flex items-baseline justify-between gap-3 lg:rotate-[1.6deg]">
-          <span class="font-serif italic text-encre">{featured[0]?.title ?? 'Fragment d’atelier'}</span>
-          <span class="text-eyebrow uppercase tracking-[0.18em] text-cendre">{featured[0]?.series ?? 'Bleu · matière'}</span>
+      </div>
+      <figure class="atelier-hero__figure">
+        {heroArtwork ? (
+          <a href={`/oeuvres/${heroArtwork.slug}`} class="atelier-artwork">
+            <img src={heroArtwork.image} alt={heroArtwork.alt} loading="eager" fetchpriority="high" decoding="async" />
+          </a>
+        ) : (
+          <div class="atelier-graphic" aria-hidden="true">
+            <span class="atelier-graphic__index">A / M</span>
+            <span class="atelier-graphic__line"></span>
+            <span class="atelier-graphic__title">Bleu<br />Cendres</span>
+            <span class="atelier-graphic__foot">Couleur · Matière · Lumière</span>
+          </div>
+        )}
+        <figcaption class="atelier-caption">
+          {heroArtwork ? (
+            <><span>{heroArtwork.title}</span><span>{[heroArtwork.series, heroArtwork.dimensions].filter(Boolean).join(' · ')}</span></>
+          ) : (
+            <><span>Bleu Cendres</span><span>Composition graphique du site · non représentative d’une œuvre</span></>
+          )}
         </figcaption>
       </figure>
     </div>
+    <div class="shell atelier-hero__foot">
+      <span>Peinture & plasticité</span>
+      <a href="/bleu-cendres">Découvrir Bleu Cendres <span aria-hidden="true">→</span></a>
+    </div>
   </section>
+  <div class="shell atelier-paths" aria-label="Découvrir le site">
+    <a href="/oeuvres"><span>01</span> Les œuvres <span aria-hidden="true">↗</span></a>
+    <a href="/expositions"><span>02</span> Expositions <span aria-hidden="true">↗</span></a>
+    <a href="/contact"><span>03</span> Écrire à l’artiste <span aria-hidden="true">↗</span></a>
+  </div>
 
   <!-- B — SIGNATURE D'UNIVERS -->
   <section class="bg-brume py-section">
@@ -146,19 +152,21 @@ const visualArtistLd = {
       <div class="mt-12 grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
         {featured.map((a, i) => (
           <a href={`/oeuvres/${a.slug}`} class="reveal group block" aria-label={`Voir la fiche : ${a.title}`}>
-            <figure class={`frame-gallery overflow-hidden p-[6px] ${i === 0 ? 'border-or/45' : 'border-paper/20'}`}>
-              <div class="aspect-[4/5] overflow-hidden">
+            <figure>
+              <div class={`frame-gallery overflow-hidden p-[6px] ${i === 0 ? 'border-or/45' : 'border-paper/20'}`}>
+              <div class="aspect-[4/5] overflow-hidden bg-paper">
                 {a.image ? (
-                  <img src={a.image} alt={a.alt} loading="lazy" decoding="async" width="800" height="1000" class="h-full w-full object-cover transition-transform duration-700 ease-soft group-hover:scale-[1.02]" />
+                  <img src={a.image} alt={a.alt} loading="lazy" decoding="async" width="800" height="1000" class="h-full w-full object-contain transition-transform duration-700 ease-soft group-hover:scale-[1.01]" />
                 ) : (
                   <ArtworkPlaceholder />
                 )}
               </div>
+              </div>
+              <figcaption class="mt-4 flex flex-wrap items-baseline justify-between gap-3">
+                <span class="font-serif text-xl italic text-paper transition-colors group-hover:text-or">{a.title}</span>
+                {a.series && <span class="text-eyebrow uppercase tracking-[0.16em] text-paper/75">{a.series}</span>}
+              </figcaption>
             </figure>
-            <figcaption class="mt-4 flex items-baseline justify-between gap-3">
-              <span class="font-serif text-xl italic text-paper transition-colors group-hover:text-or">{a.title}</span>
-              {a.series && <span class="shrink-0 text-eyebrow uppercase tracking-[0.16em] text-paper/55">{a.series}</span>}
-            </figcaption>
           </a>
         ))}
       </div>
@@ -230,3 +238,38 @@ const visualArtistLd = {
     </div>
   </section>
 </Base>
+
+<style>
+  .atelier-hero { position: relative; overflow: hidden; background: rgb(var(--c-encre)); color: rgb(var(--c-paper)); padding-top: clamp(2.5rem, 7vw, 7rem); }
+  .atelier-hero__grid { display: grid; align-items: center; gap: clamp(2rem, 6vw, 6rem); grid-template-columns: minmax(0, 1fr); }
+  .atelier-hero__copy { min-width: 0; }
+  .atelier-kicker { font-size: .73rem; font-weight: 700; text-transform: uppercase; letter-spacing: .16em; color: rgb(var(--c-paper) / .86); line-height: 1.65; }
+  .atelier-kicker span { margin-inline: .35rem; color: rgb(var(--c-blue-soft)); }
+  .atelier-name { margin-top: 1.3rem; font-family: var(--font-serif); font-weight: 400; font-size: clamp(3.2rem, 8vw, 7.6rem); line-height: .96; letter-spacing: -.055em; overflow-wrap: anywhere; }
+  .atelier-manifesto { margin-top: 1.9rem; font-family: var(--font-serif); font-size: clamp(1.35rem, 2.4vw, 2.1rem); line-height: 1.3; font-style: italic; max-width: 26ch; }
+  .atelier-lead { margin-top: 1.2rem; max-width: 47ch; color: rgb(var(--c-paper) / .84); line-height: 1.75; }
+  .atelier-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 1.2rem; margin-top: 2rem; }
+  .atelier-primary, .atelier-secondary { display: inline-flex; min-height: 48px; align-items: center; gap: .8rem; font-size: .9rem; font-weight: 700; text-decoration: none; }
+  .atelier-primary { background: rgb(var(--c-paper)); color: rgb(var(--c-encre)); padding: .8rem 1.15rem; border: 1px solid rgb(var(--c-paper)); }
+  .atelier-primary:hover { background: rgb(var(--c-white)); }
+  .atelier-secondary { color: rgb(var(--c-paper)); text-decoration: underline; text-underline-offset: .3em; }
+  .atelier-hero__figure { min-width: 0; margin: 0; }
+  .atelier-artwork { display: block; padding: clamp(.6rem, 2vw, 1.4rem); background: rgb(var(--c-paper)); border: 1px solid rgb(var(--c-paper)/.6); }
+  .atelier-artwork img { width: 100%; max-height: 68vh; object-fit: contain; }
+  .atelier-graphic { display: grid; align-content: space-between; min-height: clamp(19rem, 42vw, 33rem); padding: clamp(1.7rem, 4vw, 3rem); color: rgb(var(--c-encre)); background: linear-gradient(110deg, rgb(var(--c-paper)) 0 73%, rgb(var(--c-brume)) 73% 100%); border: 1px solid rgb(var(--c-paper)); position: relative; }
+  .atelier-graphic::after { content: ""; position: absolute; width: 1px; background: rgb(var(--c-or)); top: 9%; bottom: 9%; right: 12%; }
+  .atelier-graphic__index, .atelier-graphic__foot { font-size: .72rem; text-transform: uppercase; letter-spacing: .15em; font-weight: 700; max-width: 80%; line-height: 1.6; }
+  .atelier-graphic__line { width: 3rem; height: 1px; background: rgb(var(--c-or)); }
+  .atelier-graphic__title { font-family: var(--font-serif); font-style: italic; font-size: clamp(3.2rem, 7vw, 6.7rem); line-height: .88; letter-spacing: -.06em; }
+  .atelier-caption { margin-top: .9rem; display: flex; flex-wrap: wrap; justify-content: space-between; gap: .45rem 1rem; font-size: .78rem; color: rgb(var(--c-paper)/.82); line-height: 1.45; }
+  .atelier-caption span:first-child { font-family: var(--font-serif); font-style: italic; font-size: 1rem; }
+  .atelier-hero__foot { border-top: 1px solid rgb(var(--c-paper)/.24); display: flex; flex-wrap: wrap; justify-content: space-between; gap: .6rem 1rem; margin-top: clamp(2rem, 5vw, 4rem); padding-block: 1.05rem; font-size: .76rem; letter-spacing: .1em; text-transform: uppercase; }
+  .atelier-hero__foot a { color: rgb(var(--c-paper)); text-underline-offset: .2em; }
+  .atelier-paths { display: grid; border-bottom: 1px solid rgb(var(--c-encre)/.22); }
+  .atelier-paths a { display: flex; align-items: center; gap: .9rem; min-height: 64px; padding: .9rem .25rem; font-family: var(--font-serif); font-size: 1.2rem; color: rgb(var(--c-encre)); text-decoration: none; border-bottom: 1px solid rgb(var(--c-encre)/.15); }
+  .atelier-paths a:hover { text-decoration: underline; text-underline-offset: .25em; }
+  .atelier-paths a span:first-child { font-family: var(--font-sans); font-size: .72rem; font-weight: 700; }
+  .atelier-paths a span:last-child { margin-left: auto; }
+  @media (min-width: 900px) { .atelier-hero__grid { grid-template-columns: minmax(0, 1.05fr) minmax(0, .95fr); } .atelier-paths { grid-template-columns: repeat(3, minmax(0,1fr)); gap: 2rem; } .atelier-paths a { border-bottom: 0; } }
+  @media (max-width: 380px) { .atelier-name { font-size: 2.9rem; } .atelier-graphic__title { font-size: 3rem; } }
+</style>

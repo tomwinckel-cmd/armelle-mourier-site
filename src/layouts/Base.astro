@@ -1,7 +1,7 @@
 ---
 import '../styles/global.css';
-import { site, defaultKeywords } from '../data/site';
-import { theme, themeCssVars } from '../data/theme';
+import { site, defaultKeywords, legalReady } from '../data/site';
+import { theme, themeCssVars, appearance } from '../data/theme';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 
@@ -58,7 +58,7 @@ const themeColor = `rgb(${cssVars['--c-encre'].split(' ').join(', ')})`;
     <meta name="description" content={description} />
     <meta name="keywords" content={mergedKeywords} />
     <meta name="author" content={site.artistName} />
-    {noindex && <meta name="robots" content="noindex, nofollow" />}
+    {(noindex || !legalReady || import.meta.env.PUBLIC_SITE_PREVIEW === 'true') && <meta name="robots" content="noindex, nofollow" />}
     <link rel="canonical" href={canonical} />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="sitemap" type="application/xml" href="/sitemap.xml" />
@@ -82,15 +82,10 @@ const themeColor = `rgb(${cssVars['--c-encre'].split(' ').join(', ')})`;
     <meta name="twitter:image:alt" content={imageAltText} />
     <meta name="theme-color" content={themeColor} />
 
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=Mulish:wght@400;500;600;700&display=swap"
-      rel="stylesheet"
-    />
+    <!-- Polices système : aucune requête Google Fonts au chargement. -->
 
     {jsonLdArray.map((item) => (
-      <script is:inline type="application/ld+json" set:html={JSON.stringify(item)} />
+      <script is:inline type="application/ld+json" set:html={JSON.stringify(item).replace(/</g, '\\u003c')} />
     ))}
 
     <!-- Thème injecté depuis src/data/theme.ts (surcharge les défauts de global.css). -->
@@ -98,6 +93,7 @@ const themeColor = `rgb(${cssVars['--c-encre'].split(' ').join(', ')})`;
   </head>
   <body
     class="min-h-screen bg-paper font-sans text-noir antialiased"
+    data-gallery-density={appearance.density}
     data-texture={theme.texture.enabled && theme.texture.intensity !== 'none' ? 'on' : 'off'}
     data-btn-style={theme.buttons.style}
     data-signature={theme.typography.signature}

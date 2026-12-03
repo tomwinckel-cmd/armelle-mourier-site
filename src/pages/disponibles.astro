@@ -14,7 +14,7 @@ const hasFilter = new Set(forSale.map((a) => a.series).filter(Boolean)).size > 1
 
 // Bloc rassurance : une posture d'atelier, pas une boutique.
 const reassurance = [
-  { title: 'Prix sur demande', text: 'Chaque toile est une pièce unique ; le prix se communique dans l’échange, sans étiquette.' },
+  { title: 'Informations sur le prix', text: 'Les prix renseignés sont affichés. Une fiche incomplète doit être confirmée par l’artiste avant toute proposition de vente.' },
   { title: 'Échange direct', text: 'Vous écrivez à l’artiste, qui vous répond elle-même — une conversation, pas un tunnel de vente.' },
   { title: 'Aucun paiement automatique', text: 'Pas de panier, pas de paiement en ligne : rien ne s’engage en un clic.' },
   { title: 'Informations avant toute décision', text: 'Dimensions, technique, encadrement, remise : tout est précisé avant que vous décidiez.' },
@@ -23,13 +23,13 @@ const reassurance = [
 // Parcours d'acquisition (vente douce, en trois temps).
 const steps = [
   { n: '01', title: 'Choisir une œuvre', text: 'Parcourez la sélection, ouvrez la fiche pour voir le format, la technique et la série. Chaque toile est une pièce unique.' },
-  { n: '02', title: 'Demander les informations', text: 'Cliquez sur « Demander cette œuvre » : le titre est repris automatiquement. Prix, disponibilité et détails vous sont envoyés.' },
-  { n: '03', title: 'Réserver ou convenir d’une remise', text: 'Réservez la toile, puis convenez ensemble d’une remise en main propre dans la région de Dijon ou d’une expédition soignée.' },
+  { n: '02', title: 'Demander les informations', text: 'Le titre est repris dans votre demande d’information. L’artiste confirme le prix, la disponibilité et les détails.' },
+  { n: '03', title: 'Échanger avec l’artiste', text: 'Les conditions, le prix total et les modalités de remise ou d’expédition sont communiqués avant tout engagement. Le formulaire ne constitue pas un contrat.' },
 ];
 ---
 <Base
   title={`Tableaux disponibles — ${site.artistName}`}
-  description="Œuvres originales d’Armelle Mourier disponibles à l’acquisition. Une sélection d’atelier, sobre et humaine : prix sur demande, réservation et catalogue par contact direct avec l’artiste."
+  description="Œuvres originales d’Armelle Mourier disponibles à l’acquisition. Une sélection d’atelier, sobre et humaine : informations et catalogue par contact direct avec l’artiste."
   keywords={['acheter tableau artiste peintre', 'œuvre originale artiste française', 'tableaux contemporains', 'Armelle Mourier', 'acquisition tableau']}
 >
   <!-- INTRO « sélection d'atelier » -->
@@ -42,8 +42,7 @@ const steps = [
     </p>
     <p class="reveal mt-5 max-w-prose text-lg leading-relaxed text-noir/85">
       Quelques toiles quittent l’atelier. Ce n’est pas une boutique : pas de panier ni de paiement en
-      ligne, simplement une conversation — le temps de répondre à vos questions, de réserver une œuvre
-      ou de recevoir le catalogue.
+      ligne : les demandes d’informations et de catalogue sont sans engagement. Toute éventuelle vente nécessite des conditions communiquées au préalable.
     </p>
   </section>
 

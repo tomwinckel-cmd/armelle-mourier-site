@@ -20,12 +20,13 @@ backend:
   name: git-gateway        # placeholder — remplacé lors du branchement de la connexion
   repo: tomwinckel-cmd/armelle-mourier-site
   # L'admin enregistre sur `contenu`, JAMAIS sur `main` (protégée).
-  # Chaque enregistrement est validé puis publié automatiquement
-  # (.github/workflows/publication-contenu.yml, ≈ 2-3 min).
+  # Chaque enregistrement doit être validé et revu manuellement
+  # (.github/workflows/publication-contenu.yml).
   branch: contenu
 
-# Édition locale sans connexion (développement) : npx decap-server
-local_backend: true
+# L'éditeur public est neutralisé tant que le fournisseur d'identité n'est pas validé.
+# Pour le développement local : activer local_backend dans une copie locale uniquement.
+local_backend: false
 
 # Noms de fichiers lisibles et sans accents (ils servent aussi d'adresse web).
 slug:
@@ -78,6 +79,7 @@ collections:
       - { name: description, label: "Description courte", widget: text, required: false, hint: "Quelques mots, affichés sur la carte et la fiche." }
       - { name: descriptionLong, label: "Description longue", widget: text, required: false, hint: "Facultatif : texte plus développé sur la fiche." }
       - { name: price, label: "Prix", widget: string, required: false, hint: "Ex. 850 €. Vide = « Prix sur demande »." }
+      - { name: visible, label: "Afficher dans la galerie", widget: boolean, default: true, required: false, hint: "Désactiver pour masquer sans supprimer." }
       - { name: featured, label: "Mettre en avant sur l'accueil", widget: boolean, default: false }
       - { name: detailEnabled, label: "Avoir sa propre page", widget: boolean, default: true }
       - { name: order, label: "Ordre d'affichage", widget: number, required: false, value_type: int, hint: "Plus petit = affiché en premier (10, 20, 30…)." }
@@ -373,6 +375,14 @@ collections:
               - { name: status, label: "Statut / SIRET", widget: string, required: false, hint: "Ex. Artiste-auteur — SIRET 123 456 789 00012." }
               - { name: photoCredits, label: "Crédits photo des œuvres", widget: string, required: false }
               - { name: siteCredits, label: "Conception du site (crédit)", widget: string, required: false }
+              - { name: phone, label: "Téléphone professionnel public", widget: string, required: false }
+              - { name: registration, label: "Immatriculation applicable (SIREN / RNE / RCS)", widget: string, required: false }
+              - { name: vat, label: "Numéro de TVA si applicable", widget: string, required: false }
+              - { name: publicationDirector, label: "Direction de la publication", widget: string, required: false }
+              - { name: privacyRetention, label: "Durées de conservation des données et journaux", widget: text, required: false }
+              - { name: privacyRecipients, label: "Destinataires et prestataires réels", widget: text, required: false }
+              - { name: privacyTransfers, label: "Transferts hors EEE et garanties (ou absence vérifiée)", widget: text, required: false }
+              - { name: releaseReviewed, label: "Revue avant publication terminée", widget: boolean, default: false, required: false, hint: "Ne cocher qu’après vérification de toutes les obligations applicables et des paramètres réels." }
 
       - name: shop
         label: "Vente douce"

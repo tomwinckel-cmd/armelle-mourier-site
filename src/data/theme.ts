@@ -164,7 +164,10 @@ export type Theme = {
 /* ------------------------------------------------------------------ */
 /*  Configuration active                                               */
 /* ------------------------------------------------------------------ */
-export const theme: Theme = {
+import appearanceSettings from './settings/appearance.json';
+import { normalizeAppearance, palettes } from '../lib/studio-options.mjs';
+export const appearance = normalizeAppearance(appearanceSettings);
+const baseTheme: Theme = {
   colors: {
     paper: '#F4EFE3',       // papier chaud / carnet
     paperRaw: '#E7DECB',    // papier brut
@@ -243,6 +246,15 @@ export const theme: Theme = {
     cta: 'Demander cette œuvre',
     highlightOnHome: true,
   },
+};
+
+const { label: _paletteLabel, ...palette } = palettes[appearance.preset];
+export const theme: Theme = {
+  ...baseTheme,
+  colors: { ...baseTheme.colors, ...palette },
+  typography: { ...baseTheme.typography, signature: appearance.signature === 'serif-upright' ? 'serif-upright' : 'serif-italic' },
+  texture: { ...baseTheme.texture, enabled: appearance.texture },
+  identity: { ...baseTheme.identity, paperTexture: appearance.texture ? baseTheme.identity.paperTexture : 0 },
 };
 
 /* ------------------------------------------------------------------ */

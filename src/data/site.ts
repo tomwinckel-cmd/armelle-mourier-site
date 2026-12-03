@@ -10,6 +10,7 @@
 // =====================================================================
 import { shop } from './shop';
 import settings from './settings/site.json';
+import { canRelease } from '../lib/release-policy.mjs';
 
 type SocialLink = { label: string; href: string };
 
@@ -39,7 +40,7 @@ export const contact = {
   // (nom ou adresse vide) n'est pas affiché.
   social: ((settings.social ?? []) as SocialLink[])
     .map((s) => ({ label: clean(s.label), href: clean(s.href) }))
-    .filter((s) => s.label && s.href),
+    .filter((s) => { try { return Boolean(s.label) && new URL(s.href).protocol === 'https:'; } catch { return false; } }),
   // Objets proposés dans le formulaire de contact (source unique : shop.ts)
   subjects: shop.contactSubjects,
 };
@@ -53,7 +54,18 @@ export const legal = {
   status: clean(settings.legal?.status),
   photoCredits: clean(settings.legal?.photoCredits),
   siteCredits: clean(settings.legal?.siteCredits),
+  phone: clean(settings.legal?.phone),
+  registration: clean(settings.legal?.registration),
+  vat: clean(settings.legal?.vat),
+  publicationDirector: clean(settings.legal?.publicationDirector),
+  privacyRetention: clean(settings.legal?.privacyRetention),
+  privacyTransfers: clean(settings.legal?.privacyTransfers),
+  privacyRecipients: clean(settings.legal?.privacyRecipients),
+  releaseReviewed: settings.legal?.releaseReviewed === true,
 };
+
+/** Validation manuelle : contrôler aussi le statut, l’immatriculation et la TVA selon le cas. */
+export const legalReady = canRelease(settings);
 
 /** Hébergeur du site (obligation légale, LCEN). Source : vercel.com/legal. */
 export const host = {
