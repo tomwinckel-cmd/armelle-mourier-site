@@ -5,37 +5,17 @@
 
 ## En une phrase
 
-Un site **statique** (Astro, hébergé chez Vercel) dont **tout le contenu vit
-dans des fichiers JSON** du dépôt. Armelle les modifie depuis une **interface
-d'édition** ; chaque enregistrement est **validé automatiquement** avant d'être
-publié. Une saisie erronée ne peut pas casser le site en ligne.
+Un site Astro statique, avec contenu JSON. Le cockpit local prépare des dossiers ZIP ; Tom intègre leur contenu après vérification. Decap est une possibilité future, non authentifiée à ce jour.
 
-## Le circuit d'une modification
+## Circuit de publication (révision sécurité, décembre 2026)
 
-```
-Armelle (admin)  ──enregistre──▶  branche `contenu`
-                                       │
-                     publication-contenu.yml (GitHub Actions)
-                       1. intègre `main` dans `contenu`
-                       2. astro check + build  ──✗──▶ rien n'est publié,
-                       3. statut « validation » ✓      le site reste intact
-                       4. PR contenu → main, fusion
-                                       │
-                                       ▼
-                                 branche `main`  ──▶  Vercel  ──▶  site en ligne
-                                                     (≈ 2-3 min au total)
-```
+1. Armelle prépare une fiche et télécharge un ZIP dans /cockpit. Aucun envoi automatique.
+2. Tom vérifie les fichiers, les droits et les données, puis les intègre à une branche de travail (contenu une fois cette révision fusionnée).
+3. Le workflow publication-contenu contrôle les chemins autorisés, les images et les JSON avec la politique de main, puis exécute les tests. Son jeton est en lecture seule.
+4. Une PR contenu → main est ouverte par le propriétaire ; la CI validation contrôle à nouveau le périmètre, la compilation et les tests.
+5. Validation humaine du rendu et du juridique, puis fusion manuelle. Vercel construit la production seulement si la revue juridique est renseignée et explicitement approuvée.
 
-- `main` reste **protégée** (PR + check `validation` obligatoires) : rien ne change
-  pour le code. Les PR de code (Claude Code / Tom) suivent le circuit habituel.
-- `synchro-contenu.yml` reporte chaque évolution de `main` dans `contenu`, pour
-  que l'éditeur travaille toujours sur la version à jour.
-
-### Prérequis (une seule fois, réglages GitHub du dépôt)
-
-- **Settings → Actions → General → Workflow permissions** : cocher
-  « Allow GitHub Actions to create and approve pull requests » (sinon la
-  publication s'arrête à l'étape 4, avec un message explicite).
+La branche contenu ne peut pas modifier le code, les workflows ou les réglages légaux dans ce circuit. L'exécution du workflow de synchronisation reste sur main ; elle ne déclenche plus de fusion automatique. Le workflow Claude exclut contenu. Ces contrôles ne remplacent pas une restriction des droits GitHub ; les personnes ayant un accès en écriture doivent rester de confiance. Aucun réglage GitHub ou Vercel n'est modifié par cette PR.
 
 ## Où vit chaque contenu
 
@@ -68,27 +48,15 @@ technique, garde-fous commerciaux (pas de paiement en ligne), hébergeur
 
 ## Connexion d'Armelle à l'éditeur
 
-**En cours de choix** (Tom, Armelle, EGA). Le circuit ci-dessus fonctionne
-quel que soit l'outil retenu, tant qu'il enregistre sur la branche `contenu` :
+Le cockpit est opérationnel pour la préparation locale et l'export, pas pour l'enregistrement distant. /admin explique l'état réel et n'exécute aucun script CDN. La configuration Decap est conservée ; local_backend est désactivé dans la version publique. Une connexion nominative via un fournisseur approuvé, limitée au dépôt et testée sur un contenu fictif, reste à mettre en place avec Armelle. Ne pas fournir de PAT au navigateur ni créer de faux écran de connexion.
 
-| Outil | Ce qu'il faut brancher | Config |
-|---|---|---|
-| Sveltia CMS | script dans `public/admin/index.html` + relais OAuth GitHub | `public/admin/config.yml` (tel quel) |
-| Decap Turbo | backend `turbo-github` + `turbo_site_id` | `public/admin/config.yml` |
-| Pages CMS | app GitHub + `.pages.yml` à la racine | à générer depuis `config.yml` |
+## Préservation des travaux antérieurs
 
-`public/admin/config.yml` est la **description de référence** des champs
-éditables ; toute autre configuration doit en être dérivée.
-
-## Ce qui est gelé
-
-- `/cockpit` et `/cockpit-roadmap` (prototype « préparer / copier », sans
-  enregistrement) : conservés, non indexés, hors navigation, plus développés.
-  L'éditeur devient l'unique tableau de bord d'Armelle.
+Le grand prototype CockpitDashboard.astro et ses données restent dans le dépôt, sans exposition sur les routes publiques. /cockpit-roadmap redirige vers /cockpit. Les anciens outils de facturation, preuve, catalogue et réseaux sociaux restent à réintroduire au besoin, uniquement après revue de leur usage et des données.
 
 ## Vérifications
 
 - CI `validation` : `npm ci` → `astro check` → `astro build` sur chaque PR.
-- La même validation conditionne chaque publication de contenu.
+- La même validation conditionne chaque publication de contenu. Une approbation humaine est désormais nécessaire.
 - Les migrations de données se vérifient par comparaison stricte des données
   exposées aux pages, avant / après.

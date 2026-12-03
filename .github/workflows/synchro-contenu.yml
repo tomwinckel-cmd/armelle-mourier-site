@@ -15,7 +15,6 @@ on:
 
 permissions:
   contents: write
-  actions: write
 
 concurrency:
   group: publication-contenu
@@ -50,8 +49,4 @@ jobs:
           fi
           git merge --no-edit origin/main -m "contenu : intégrer les évolutions du site"
           git push origin contenu
-          # Du contenu attendait d'être publié ? On relance la publication
-          # (un push fait avec le jeton du workflow ne la déclenche pas seul).
-          if ! git diff --quiet origin/main HEAD; then
-            gh workflow run publication-contenu.yml --ref contenu
-          fi
+          # Les modifications éditoriales attendent une PR et une revue humaine.

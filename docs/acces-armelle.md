@@ -1,48 +1,15 @@
-# Vos accès — Armelle
+# Votre atelier numérique — Armelle
 
-Bonjour Armelle. Votre site a **deux espaces** : ce que voient les visiteurs, et
-votre espace d'édition. Vous n'avez jamais besoin de toucher au code.
+## Préparer une modification
 
-> ⚠️ **Une seule règle d'or** : ne **jamais** écrire votre **mot de passe** dans un
-> e-mail, un message, ni le donner à qui que ce soit. Personne n'en a besoin.
+Ouvrez /cockpit sur la version de prévisualisation que Tom vous communique.
+- Mes œuvres : choisissez une fiche ou créez-en une, renseignez le titre, une photo web et quelques mots.
+- Mes expositions : le titre et la date suffisent.
+- Mes textes : choisissez la page et actualisez son introduction.
+- Télécharger le dossier : un ZIP est préparé sur votre appareil, sans transmission ni publication. Envoyez-le à Tom par votre canal habituel.
 
----
+La photo choisie est réencodée localement (1 600 pixels maximum). Conservez toujours l'original chez vous. Vérifiez le rendu des couleurs et le droit de diffuser la photo. N'envoyez pas d'informations sur vos clients, de pièces d'identité ou de données bancaires.
 
-## 1. Le site public
+Tom vérifiera les changements, vous proposera une prévisualisation, puis publiera seulement après accord et revue juridique. Aucun mot de passe ou jeton ne doit être transmis. L'édition directe via Decap n'est pas encore activée. Si vous êtes perdue, revenez à /cockpit.
 
-🔗 <https://armelle-mourier-site.vercel.app> (le nom de domaine définitif viendra ensuite)
-
-Accueil, œuvres, disponibles, biographie, démarche, Bleu Cendres, expositions,
-contact.
-
-## 2. Votre espace d'édition
-
-**Accès en cours de préparation** — Tom vous enverra le lien et la marche à suivre.
-
-Vous pourrez y faire, depuis votre ordinateur ou votre téléphone :
-
-- ✅ **Ajouter ou modifier une œuvre** : titre, photos, dimensions, technique,
-  description, disponibilité (disponible, réservée, vendue, sur demande), prix si
-  vous le souhaitez.
-- ✅ **Ajouter une exposition** : un titre et une date suffisent ; si la date est
-  à venir, elle s'affiche toute seule dans « À venir ».
-- ✅ **Modifier les textes** des pages : accueil, biographie, démarche, Bleu Cendres.
-- ✅ **Ajouter votre portrait** et la couverture du recueil.
-- ✅ **Renseigner vos réseaux sociaux** et les informations des mentions légales.
-
-### Ce qui se passe quand vous enregistrez
-
-Votre modification est **vérifiée automatiquement**, puis le site se met à jour
-en **2 à 3 minutes**. Si quelque chose ne va pas, **rien n'est publié** : le site
-reste tel qu'il était, et Tom est prévenu. Vous ne pouvez rien casser.
-
-### Les photos
-
-Déposez la **version web** de vos photos (pas la haute définition) : la HD reste
-chez vous, c'est une protection pour vos œuvres.
-
----
-
-## En cas de doute
-
-Écrivez à Tom. Tout est réversible : chaque version du site est conservée.
+La mise en ligne reste bloquée tant que la revue juridique n'est pas complète et approuvée. Le site et les données déjà publiées ne sont pas modifiés par un téléchargement de dossier.

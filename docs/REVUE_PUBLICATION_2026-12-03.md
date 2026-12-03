@@ -40,3 +40,11 @@ La case releaseReviewed est volontairement fausse. Le noindex protège le réfé
 - https://vercel.com/legal
 
 Cette revue n'est pas une certification juridique ; les faits propres à l'artiste et au déploiement restent à valider.
+
+## Ajout — cockpit et sécurité (même PR)
+
+Le cockpit ne publie ni ne stocke de données de formulaire. Il prépare des ZIP locaux de contenu, avec images réencodées ; il ne constitue pas un espace privé authentifié. Ne pas y traiter de dossiers clients. /admin reste inactif tant qu'aucune authentification nominative n'est vérifiée. Le code historique du cockpit est conservé sans route publique dédiée. Les en-têtes CSP, protection contre l'intégration en iframe, nosniff et politique de référent sont prévus dans vercel.json ; confirmer leur application réelle au déploiement. La CSP garde unsafe-inline pour les styles/scripts Astro existants : mesure de réduction du risque, non protection complète contre XSS.
+
+La garde de compilation Vercel refuse une production si canRelease(settings) est faux lorsque VERCEL_ENV ou VERCEL_TARGET_ENV signale production. Vérifier la disponibilité de ces variables et la protection réelle des previews dans Vercel. Le canal contenu ne fusionne plus automatiquement, exclut les réglages juridiques, code, workflows et médias actifs ; il exige une revue humaine. Le workflow Claude exclut contenu. La case de revue légale reste à false. Aucune permission ni configuration de production modifiée. Les routes et la branche restent non indexées, mais cela ne contrôle pas les accès.
+
+Références : https://docs.github.com/en/actions/reference/security/secure-use ; https://www.cnil.fr/fr/guide-de-la-securite-des-donnees-personnelles ; https://vercel.com/docs/project-configuration#headers .

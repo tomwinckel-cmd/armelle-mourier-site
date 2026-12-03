@@ -10,6 +10,7 @@
 // =====================================================================
 import { shop } from './shop';
 import settings from './settings/site.json';
+import { canRelease } from '../lib/release-policy.mjs';
 
 type SocialLink = { label: string; href: string };
 
@@ -64,7 +65,7 @@ export const legal = {
 };
 
 /** Validation manuelle : contrôler aussi le statut, l’immatriculation et la TVA selon le cas. */
-export const legalReady = Boolean(legal.releaseReviewed && legal.address && legal.status && legal.phone && contact.email && legal.publicationDirector && legal.privacyRetention && legal.privacyTransfers && legal.privacyRecipients);
+export const legalReady = canRelease(settings);
 
 /** Hébergeur du site (obligation légale, LCEN). Source : vercel.com/legal. */
 export const host = {
