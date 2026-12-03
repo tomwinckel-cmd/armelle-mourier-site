@@ -45,3 +45,33 @@ jobs:
 
       - name: Build
         run: npm run build
+
+      - name: Verify that an unreviewed production build is rejected
+        run: |
+          if node --input-type=module -e "import {readFileSync} from 'node:fs'; import {canRelease} from './src/lib/release-policy.mjs'; process.exit(canRelease(JSON.parse(readFileSync('src/data/settings/site.json','utf8'))) ? 0 : 1)"; then
+            echo 'Legal review complete: rejection test not applicable.'
+          else
+            if VERCEL_ENV=production npm run build > "$RUNNER_TEMP/production-gate.log" 2>&1; then
+              echo '::error::Unreviewed production build unexpectedly succeeded.'
+              exit 1
+            fi
+            grep -q 'Publication bloquée' "$RUNNER_TEMP/production-gate.log" || { cat "$RUNNER_TEMP/production-gate.log"; exit 1; }
+            echo 'Production build rejected as expected.'
+          fi
+
+  dependency-audit:
+    name: Audit des dépendances npm
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      # Lecture du lockfile uniquement : aucun script de dépendance exécuté.
+      - name: Audit complet (high/critical bloquants pour la revue)
+        run: npm audit --audit-level=high
+      - name: Audit hors dépendances de développement
+        if: always()
+        run: npm audit --omit=dev --audit-level=high

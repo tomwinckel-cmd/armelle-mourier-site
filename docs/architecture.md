@@ -60,3 +60,7 @@ Le grand prototype CockpitDashboard.astro et ses données restent dans le dépô
 - La même validation conditionne chaque publication de contenu. Une approbation humaine est désormais nécessaire.
 - Les migrations de données se vérifient par comparaison stricte des données
   exposées aux pages, avant / après.
+
+## Dette de sécurité des dépendances
+
+Le workflow de validation comprend un job distinct d'audit npm (ensemble du lockfile et hors dev) et un test de refus de build de production tant que la revue légale n'est pas renseignée. Les avis élevés et critiques restent bloquants pour l'approbation humaine, même si les tests fonctionnels réussissent. Ne pas forcer une mise à jour majeure sans recette.
